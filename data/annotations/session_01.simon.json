@@ -1,0 +1,1420 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.2.0",
+  "session_id": "session_01",
+  "annotator_id": "simon",
+  "duration_seconds": 2078.738,
+  "fps": 30.0,
+  "annotation_status": "complete",
+  "notes": "",
+  "segments": [
+    {
+      "segment_id": 1,
+      "label": "rest",
+      "start_time": 0.0,
+      "end_time": 33.094,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 2,
+      "label": "exercising",
+      "start_time": 33.094,
+      "end_time": 82.068,
+      "notes": "",
+      "set": {
+        "exercise_type": "barbell_bench_press",
+        "exercise_type_id": 1,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": null,
+        "weight_unit": "lb",
+        "weight_unknown": true,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 3,
+      "label": "rest",
+      "start_time": 82.068,
+      "end_time": 92.009,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 4,
+      "label": "setup",
+      "start_time": 92.009,
+      "end_time": 122.96,
+      "notes": "loading plates to 25 lbs each side",
+      "set": null
+    },
+    {
+      "segment_id": 5,
+      "label": "rest",
+      "start_time": 122.96,
+      "end_time": 180.037,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 6,
+      "label": "exercising",
+      "start_time": 180.037,
+      "end_time": 222.904,
+      "notes": "",
+      "set": {
+        "exercise_type": "barbell_bench_press",
+        "exercise_type_id": 1,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 75.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": "weight is 25 lbs each side plus 25 lbs bar."
+      }
+    },
+    {
+      "segment_id": 7,
+      "label": "setup",
+      "start_time": 222.904,
+      "end_time": 263.352,
+      "notes": "loading plates to 45 lbs each side ",
+      "set": null
+    },
+    {
+      "segment_id": 8,
+      "label": "rest",
+      "start_time": 263.352,
+      "end_time": 331.402,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 9,
+      "label": "exercising",
+      "start_time": 331.402,
+      "end_time": 372.087,
+      "notes": "",
+      "set": {
+        "exercise_type": "barbell_bench_press",
+        "exercise_type_id": 1,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 115.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 10,
+      "label": "rest",
+      "start_time": 372.087,
+      "end_time": 398.574,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 11,
+      "label": "setup",
+      "start_time": 398.574,
+      "end_time": 423.132,
+      "notes": "loading plates to 60 lbs each side",
+      "set": null
+    },
+    {
+      "segment_id": 12,
+      "label": "rest",
+      "start_time": 423.132,
+      "end_time": 496.472,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 13,
+      "label": "exercising",
+      "start_time": 496.472,
+      "end_time": 530.729,
+      "notes": "",
+      "set": {
+        "exercise_type": "barbell_bench_press",
+        "exercise_type_id": 1,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 145.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 14,
+      "label": "rest",
+      "start_time": 530.729,
+      "end_time": 692.457,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 15,
+      "label": "exercising",
+      "start_time": 692.457,
+      "end_time": 727.791,
+      "notes": "",
+      "set": {
+        "exercise_type": "barbell_bench_press",
+        "exercise_type_id": 1,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 145.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 16,
+      "label": "rest",
+      "start_time": 727.791,
+      "end_time": 911.713,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 17,
+      "label": "setup",
+      "start_time": 911.713,
+      "end_time": 943.564,
+      "notes": "Change bench to incline bench press ",
+      "set": null
+    },
+    {
+      "segment_id": 18,
+      "label": "exercising",
+      "start_time": 943.564,
+      "end_time": 984.977,
+      "notes": "",
+      "set": {
+        "exercise_type": "incline_barbell_bench_press",
+        "exercise_type_id": 2,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 145.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 19,
+      "label": "rest",
+      "start_time": 984.977,
+      "end_time": 1092.571,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 20,
+      "label": "exercising",
+      "start_time": 1092.571,
+      "end_time": 1132.708,
+      "notes": "",
+      "set": {
+        "exercise_type": "incline_barbell_bench_press",
+        "exercise_type_id": 2,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 145.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 21,
+      "label": "setup",
+      "start_time": 1132.708,
+      "end_time": 1165.962,
+      "notes": "remove plates to 45 lbs each side ",
+      "set": null
+    },
+    {
+      "segment_id": 22,
+      "label": "rest",
+      "start_time": 1165.962,
+      "end_time": 1245.218,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 23,
+      "label": "exercising",
+      "start_time": 1245.218,
+      "end_time": 1281.327,
+      "notes": "",
+      "set": {
+        "exercise_type": "incline_barbell_bench_press",
+        "exercise_type_id": 2,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 115.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 24,
+      "label": "rest",
+      "start_time": 1281.327,
+      "end_time": 1390.414,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 25,
+      "label": "exercising",
+      "start_time": 1390.414,
+      "end_time": 1435.164,
+      "notes": "",
+      "set": {
+        "exercise_type": "incline_barbell_bench_press",
+        "exercise_type_id": 2,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 115.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 26,
+      "label": "rest",
+      "start_time": 1435.164,
+      "end_time": 1584.944,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 27,
+      "label": "exercising",
+      "start_time": 1584.944,
+      "end_time": 1638.822,
+      "notes": "",
+      "set": {
+        "exercise_type": "incline_barbell_bench_press",
+        "exercise_type_id": 2,
+        "exercise_unknown": false,
+        "equipment": "barbell",
+        "weight": 115.0,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 28,
+      "label": "rest",
+      "start_time": 1638.822,
+      "end_time": 1667.269,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 29,
+      "label": "setup",
+      "start_time": 1667.269,
+      "end_time": 1741.686,
+      "notes": "setting up cable machine for chest butterfly; resistence set to 21.9 ",
+      "set": null
+    },
+    {
+      "segment_id": 30,
+      "label": "exercising",
+      "start_time": 1741.686,
+      "end_time": 1791.237,
+      "notes": "",
+      "set": {
+        "exercise_type": "chest_butterfly",
+        "exercise_type_id": 48,
+        "exercise_unknown": false,
+        "equipment": "cable",
+        "weight": 21.9,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 31,
+      "label": "rest",
+      "start_time": 1791.237,
+      "end_time": 1919.099,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 32,
+      "label": "exercising",
+      "start_time": 1919.099,
+      "end_time": 1961.71,
+      "notes": "",
+      "set": {
+        "exercise_type": "chest_butterfly",
+        "exercise_type_id": 48,
+        "exercise_unknown": false,
+        "equipment": "cable",
+        "weight": 21.9,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    },
+    {
+      "segment_id": 33,
+      "label": "rest",
+      "start_time": 1961.71,
+      "end_time": 1976.537,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 34,
+      "label": "setup",
+      "start_time": 1976.537,
+      "end_time": 1987.454,
+      "notes": "Changed resistence to 28.1",
+      "set": null
+    },
+    {
+      "segment_id": 35,
+      "label": "rest",
+      "start_time": 1987.454,
+      "end_time": 2036.318,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 36,
+      "label": "exercising",
+      "start_time": 2036.318,
+      "end_time": 2078.738,
+      "notes": "",
+      "set": {
+        "exercise_type": "chest_butterfly",
+        "exercise_type_id": 48,
+        "exercise_unknown": false,
+        "equipment": "cable",
+        "weight": 28.1,
+        "weight_unit": "lb",
+        "weight_unknown": false,
+        "notes": ""
+      }
+    }
+  ],
+  "repetitions": [
+    {
+      "repetition_id": 1,
+      "start_time": 38.037116,
+      "end_time": 40.392341,
+      "midpoint": 39.2147285,
+      "duration": 2.3552250000000043,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 2,
+      "start_time": 40.392341,
+      "end_time": 44.542126,
+      "midpoint": 42.467233500000006,
+      "duration": 4.149785000000001,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 3,
+      "start_time": 44.558293,
+      "end_time": 46.433903,
+      "midpoint": 45.496098,
+      "duration": 1.8756100000000018,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 4,
+      "start_time": 46.442307,
+      "end_time": 48.320115,
+      "midpoint": 47.381211,
+      "duration": 1.8778080000000017,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 5,
+      "start_time": 48.320115,
+      "end_time": 50.169662,
+      "midpoint": 49.2448885,
+      "duration": 1.8495470000000012,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 6,
+      "start_time": 50.169662,
+      "end_time": 51.966666,
+      "midpoint": 51.068163999999996,
+      "duration": 1.797003999999994,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 7,
+      "start_time": 51.966666,
+      "end_time": 53.6,
+      "midpoint": 52.783333,
+      "duration": 1.633334000000005,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 8,
+      "start_time": 53.6,
+      "end_time": 55.2,
+      "midpoint": 54.400000000000006,
+      "duration": 1.6000000000000014,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 9,
+      "start_time": 55.2,
+      "end_time": 56.866666,
+      "midpoint": 56.033333,
+      "duration": 1.6666659999999993,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 10,
+      "start_time": 56.866666,
+      "end_time": 58.566666,
+      "midpoint": 57.716666000000004,
+      "duration": 1.6999999999999957,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 11,
+      "start_time": 58.566666,
+      "end_time": 60.066666,
+      "midpoint": 59.316666,
+      "duration": 1.5,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 12,
+      "start_time": 60.066666,
+      "end_time": 61.7,
+      "midpoint": 60.883333,
+      "duration": 1.633334000000005,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 13,
+      "start_time": 61.7,
+      "end_time": 63.166666,
+      "midpoint": 62.433333000000005,
+      "duration": 1.4666659999999965,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 14,
+      "start_time": 63.166666,
+      "end_time": 64.833332,
+      "midpoint": 63.999999,
+      "duration": 1.6666659999999993,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 15,
+      "start_time": 64.833332,
+      "end_time": 66.4,
+      "midpoint": 65.61666600000001,
+      "duration": 1.566668000000007,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 16,
+      "start_time": 66.4,
+      "end_time": 67.833333,
+      "midpoint": 67.11666650000001,
+      "duration": 1.4333329999999904,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 17,
+      "start_time": 67.833333,
+      "end_time": 69.366666,
+      "midpoint": 68.5999995,
+      "duration": 1.533332999999999,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 18,
+      "start_time": 69.366666,
+      "end_time": 70.733333,
+      "midpoint": 70.0499995,
+      "duration": 1.3666670000000067,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 19,
+      "start_time": 70.733333,
+      "end_time": 72.2,
+      "midpoint": 71.4666665,
+      "duration": 1.466667000000001,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 20,
+      "start_time": 72.2,
+      "end_time": 73.433333,
+      "midpoint": 72.8166665,
+      "duration": 1.2333330000000018,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 21,
+      "start_time": 73.433333,
+      "end_time": 74.7,
+      "midpoint": 74.0666665,
+      "duration": 1.2666669999999982,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 22,
+      "start_time": 186.266666,
+      "end_time": 188.633333,
+      "midpoint": 187.4499995,
+      "duration": 2.3666670000000067,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 23,
+      "start_time": 188.633333,
+      "end_time": 190.833333,
+      "midpoint": 189.73333300000002,
+      "duration": 2.200000000000017,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 24,
+      "start_time": 190.833333,
+      "end_time": 193.433333,
+      "midpoint": 192.133333,
+      "duration": 2.5999999999999943,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 25,
+      "start_time": 193.433333,
+      "end_time": 195.666666,
+      "midpoint": 194.5499995,
+      "duration": 2.2333329999999876,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 26,
+      "start_time": 195.666666,
+      "end_time": 197.866666,
+      "midpoint": 196.766666,
+      "duration": 2.200000000000017,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 27,
+      "start_time": 197.866666,
+      "end_time": 200.133333,
+      "midpoint": 198.9999995,
+      "duration": 2.266666999999984,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 28,
+      "start_time": 200.133333,
+      "end_time": 202.2,
+      "midpoint": 201.1666665,
+      "duration": 2.0666669999999954,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 29,
+      "start_time": 202.2,
+      "end_time": 204.566666,
+      "midpoint": 203.383333,
+      "duration": 2.3666660000000093,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 30,
+      "start_time": 204.566666,
+      "end_time": 206.566666,
+      "midpoint": 205.566666,
+      "duration": 2.0,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 31,
+      "start_time": 206.566666,
+      "end_time": 208.833333,
+      "midpoint": 207.6999995,
+      "duration": 2.2666670000000124,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 32,
+      "start_time": 208.833333,
+      "end_time": 211.2,
+      "midpoint": 210.01666649999999,
+      "duration": 2.3666669999999783,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 33,
+      "start_time": 211.2,
+      "end_time": 214.4,
+      "midpoint": 212.8,
+      "duration": 3.200000000000017,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 34,
+      "start_time": 214.4,
+      "end_time": 216.766666,
+      "midpoint": 215.58333299999998,
+      "duration": 2.366665999999981,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 35,
+      "start_time": 336.966666,
+      "end_time": 339.130506,
+      "midpoint": 338.048586,
+      "duration": 2.16384000000005,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 36,
+      "start_time": 339.130506,
+      "end_time": 342.663992,
+      "midpoint": 340.897249,
+      "duration": 3.533485999999982,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 37,
+      "start_time": 342.663992,
+      "end_time": 345.606441,
+      "midpoint": 344.1352165,
+      "duration": 2.9424490000000105,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 38,
+      "start_time": 345.606441,
+      "end_time": 348.040761,
+      "midpoint": 346.823601,
+      "duration": 2.434319999999957,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 39,
+      "start_time": 348.040761,
+      "end_time": 350.432962,
+      "midpoint": 349.2368615,
+      "duration": 2.392201,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 40,
+      "start_time": 350.432962,
+      "end_time": 352.947689,
+      "midpoint": 351.6903255,
+      "duration": 2.5147270000000503,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 41,
+      "start_time": 352.947689,
+      "end_time": 355.65328,
+      "midpoint": 354.30048450000004,
+      "duration": 2.70559099999997,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 42,
+      "start_time": 355.65328,
+      "end_time": 359.000054,
+      "midpoint": 357.326667,
+      "duration": 3.346773999999982,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 43,
+      "start_time": 359.5,
+      "end_time": 363.76696,
+      "midpoint": 361.63347999999996,
+      "duration": 4.266959999999983,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 44,
+      "start_time": 363.76696,
+      "end_time": 366.225418,
+      "midpoint": 364.99618899999996,
+      "duration": 2.4584580000000074,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 45,
+      "start_time": 502.659237,
+      "end_time": 504.324945,
+      "midpoint": 503.492091,
+      "duration": 1.665707999999995,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 46,
+      "start_time": 504.324945,
+      "end_time": 507.96808,
+      "midpoint": 506.1465125,
+      "duration": 3.6431349999999725,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 47,
+      "start_time": 507.96808,
+      "end_time": 511.708201,
+      "midpoint": 509.8381405,
+      "duration": 3.740120999999988,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 48,
+      "start_time": 511.708201,
+      "end_time": 515.494154,
+      "midpoint": 513.6011775,
+      "duration": 3.7859530000000063,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 49,
+      "start_time": 515.494154,
+      "end_time": 519.521174,
+      "midpoint": 517.507664,
+      "duration": 4.027019999999993,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 50,
+      "start_time": 519.521174,
+      "end_time": 523.64619,
+      "midpoint": 521.583682,
+      "duration": 4.125016000000073,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 51,
+      "start_time": 699.759464,
+      "end_time": 702.475003,
+      "midpoint": 701.1172335,
+      "duration": 2.7155390000000352,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 52,
+      "start_time": 702.945277,
+      "end_time": 706.741572,
+      "midpoint": 704.8434245000001,
+      "duration": 3.7962949999999864,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 53,
+      "start_time": 706.741572,
+      "end_time": 710.833318,
+      "midpoint": 708.7874449999999,
+      "duration": 4.091745999999944,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 54,
+      "start_time": 710.833318,
+      "end_time": 715.459667,
+      "midpoint": 713.1464925,
+      "duration": 4.626349000000005,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 55,
+      "start_time": 715.459667,
+      "end_time": 719.885507,
+      "midpoint": 717.672587,
+      "duration": 4.425839999999994,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 56,
+      "start_time": 954.286207,
+      "end_time": 957.956285,
+      "midpoint": 956.1212459999999,
+      "duration": 3.6700779999999895,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 57,
+      "start_time": 957.956285,
+      "end_time": 961.930257,
+      "midpoint": 959.943271,
+      "duration": 3.9739720000000034,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 58,
+      "start_time": 961.930257,
+      "end_time": 966.216299,
+      "midpoint": 964.0732780000001,
+      "duration": 4.286042000000066,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 59,
+      "start_time": 966.216299,
+      "end_time": 971.208906,
+      "midpoint": 968.7126025,
+      "duration": 4.992606999999907,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 60,
+      "start_time": 971.208906,
+      "end_time": 976.043445,
+      "midpoint": 973.6261755,
+      "duration": 4.834539000000063,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 61,
+      "start_time": 1102.522211,
+      "end_time": 1106.286332,
+      "midpoint": 1104.4042715,
+      "duration": 3.764120999999932,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 62,
+      "start_time": 1106.286332,
+      "end_time": 1110.670297,
+      "midpoint": 1108.4783145,
+      "duration": 4.383964999999989,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 63,
+      "start_time": 1110.670297,
+      "end_time": 1115.505211,
+      "midpoint": 1113.087754,
+      "duration": 4.834914000000026,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 64,
+      "start_time": 1115.505211,
+      "end_time": 1120.860096,
+      "midpoint": 1118.1826535,
+      "duration": 5.354885000000195,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 65,
+      "start_time": 1120.860096,
+      "end_time": 1126.003141,
+      "midpoint": 1123.4316185,
+      "duration": 5.143044999999802,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 66,
+      "start_time": 1249.966666,
+      "end_time": 1252.688446,
+      "midpoint": 1251.3275560000002,
+      "duration": 2.7217800000000807,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 67,
+      "start_time": 1252.688446,
+      "end_time": 1255.730869,
+      "midpoint": 1254.2096575,
+      "duration": 3.0424229999998715,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 68,
+      "start_time": 1255.730869,
+      "end_time": 1259.327846,
+      "midpoint": 1257.5293575,
+      "duration": 3.5969769999999244,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 69,
+      "start_time": 1259.327846,
+      "end_time": 1262.170058,
+      "midpoint": 1260.748952,
+      "duration": 2.8422120000000177,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 70,
+      "start_time": 1262.170058,
+      "end_time": 1265.747481,
+      "midpoint": 1263.9587695,
+      "duration": 3.5774230000001808,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 71,
+      "start_time": 1265.747481,
+      "end_time": 1268.894351,
+      "midpoint": 1267.3209160000001,
+      "duration": 3.146869999999808,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 72,
+      "start_time": 1268.894351,
+      "end_time": 1272.717672,
+      "midpoint": 1270.8060114999998,
+      "duration": 3.823321000000078,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 73,
+      "start_time": 1272.717672,
+      "end_time": 1276.740637,
+      "midpoint": 1274.7291545,
+      "duration": 4.022965000000113,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 74,
+      "start_time": 1398.366666,
+      "end_time": 1401.530329,
+      "midpoint": 1399.9484975,
+      "duration": 3.1636630000000423,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 75,
+      "start_time": 1401.530329,
+      "end_time": 1404.80687,
+      "midpoint": 1403.1685994999998,
+      "duration": 3.276540999999952,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 76,
+      "start_time": 1404.80687,
+      "end_time": 1408.645242,
+      "midpoint": 1406.726056,
+      "duration": 3.838372000000163,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 77,
+      "start_time": 1408.645242,
+      "end_time": 1412.317902,
+      "midpoint": 1410.4815720000001,
+      "duration": 3.6726599999999507,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 78,
+      "start_time": 1412.317902,
+      "end_time": 1416.444686,
+      "midpoint": 1414.381294,
+      "duration": 4.126784000000043,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 79,
+      "start_time": 1416.444686,
+      "end_time": 1420.72167,
+      "midpoint": 1418.5831779999999,
+      "duration": 4.276983999999857,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 80,
+      "start_time": 1420.72167,
+      "end_time": 1425.572734,
+      "midpoint": 1423.147202,
+      "duration": 4.851064000000179,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 81,
+      "start_time": 1425.572734,
+      "end_time": 1430.11969,
+      "midpoint": 1427.846212,
+      "duration": 4.546955999999909,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 82,
+      "start_time": 1600.2,
+      "end_time": 1603.263766,
+      "midpoint": 1601.731883,
+      "duration": 3.063765999999987,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 83,
+      "start_time": 1603.263766,
+      "end_time": 1606.671845,
+      "midpoint": 1604.9678055,
+      "duration": 3.4080790000000434,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 84,
+      "start_time": 1606.671845,
+      "end_time": 1610.235167,
+      "midpoint": 1608.453506,
+      "duration": 3.563321999999971,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 85,
+      "start_time": 1610.235167,
+      "end_time": 1614.416827,
+      "midpoint": 1612.325997,
+      "duration": 4.181659999999965,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 86,
+      "start_time": 1614.416827,
+      "end_time": 1621.273828,
+      "midpoint": 1617.8453275000002,
+      "duration": 6.857001000000082,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 87,
+      "start_time": 1621.273828,
+      "end_time": 1627.427287,
+      "midpoint": 1624.3505575,
+      "duration": 6.153458999999884,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 88,
+      "start_time": 1627.427287,
+      "end_time": 1632.934983,
+      "midpoint": 1630.181135,
+      "duration": 5.507696000000124,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 89,
+      "start_time": 1755.132539,
+      "end_time": 1758.153419,
+      "midpoint": 1756.642979,
+      "duration": 3.0208800000000338,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 90,
+      "start_time": 1758.153419,
+      "end_time": 1764.622855,
+      "midpoint": 1761.388137,
+      "duration": 6.469436000000087,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 91,
+      "start_time": 1764.622855,
+      "end_time": 1768.633047,
+      "midpoint": 1766.627951,
+      "duration": 4.010191999999961,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 92,
+      "start_time": 1768.633047,
+      "end_time": 1773.396095,
+      "midpoint": 1771.0145710000002,
+      "duration": 4.763048000000026,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 93,
+      "start_time": 1773.396095,
+      "end_time": 1778.518363,
+      "midpoint": 1775.957229,
+      "duration": 5.122267999999849,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 94,
+      "start_time": 1778.518363,
+      "end_time": 1781.691703,
+      "midpoint": 1780.1050329999998,
+      "duration": 3.173340000000053,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 95,
+      "start_time": 1781.691703,
+      "end_time": 1785.629411,
+      "midpoint": 1783.660557,
+      "duration": 3.9377079999999296,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 96,
+      "start_time": 1785.629411,
+      "end_time": 1788.8049879807693,
+      "midpoint": 1787.2171994903847,
+      "duration": 3.1755769807693923,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 97,
+      "start_time": 1923.485024,
+      "end_time": 1927.629116,
+      "midpoint": 1925.55707,
+      "duration": 4.1440920000000006,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 98,
+      "start_time": 1927.7076,
+      "end_time": 1930.887765,
+      "midpoint": 1929.2976825,
+      "duration": 3.180164999999988,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 99,
+      "start_time": 1930.887765,
+      "end_time": 1934.765293,
+      "midpoint": 1932.826529,
+      "duration": 3.877527999999984,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 100,
+      "start_time": 1934.765293,
+      "end_time": 1938.354568,
+      "midpoint": 1936.5599305,
+      "duration": 3.5892750000000433,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 101,
+      "start_time": 1938.354568,
+      "end_time": 1942.019384,
+      "midpoint": 1940.186976,
+      "duration": 3.6648159999999734,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 102,
+      "start_time": 1942.019384,
+      "end_time": 1946.292983,
+      "midpoint": 1944.1561835,
+      "duration": 4.273599000000104,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 103,
+      "start_time": 1946.292983,
+      "end_time": 1949.899526,
+      "midpoint": 1948.0962545,
+      "duration": 3.606542999999874,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 104,
+      "start_time": 1949.899526,
+      "end_time": 1953.603621,
+      "midpoint": 1951.7515735,
+      "duration": 3.704095000000052,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 105,
+      "start_time": 1953.603621,
+      "end_time": 1956.856063,
+      "midpoint": 1955.229842,
+      "duration": 3.2524419999999736,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 106,
+      "start_time": 2044.765295,
+      "end_time": 2048.87467,
+      "midpoint": 2046.8199825000002,
+      "duration": 4.109375000000227,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 107,
+      "start_time": 2049.234522,
+      "end_time": 2056.993539663462,
+      "midpoint": 2053.114030831731,
+      "duration": 7.759017663461691,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 108,
+      "start_time": 2057.1427283653848,
+      "end_time": 2062.120136,
+      "midpoint": 2059.631432182692,
+      "duration": 4.977407634615247,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 109,
+      "start_time": 2062.48293,
+      "end_time": 2065.38698,
+      "midpoint": 2063.934955,
+      "duration": 2.9040500000000975,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 110,
+      "start_time": 2065.38698,
+      "end_time": 2069.249066,
+      "midpoint": 2067.318023,
+      "duration": 3.8620859999996355,
+      "quality": "good",
+      "notes": ""
+    },
+    {
+      "repetition_id": 111,
+      "start_time": 2069.249066,
+      "end_time": 2073.027944,
+      "midpoint": 2071.138505,
+      "duration": 3.778878000000077,
+      "quality": "good",
+      "notes": ""
+    }
+  ],
+  "created_at": "2026-11-15T06:25:06+00:00",
+  "updated_at": "2026-11-15T18:42:05+00:00"
+}
