@@ -1,0 +1,196 @@
+[
+  {
+    "session_id": "session_01",
+    "start_utc": "2026-11-08T19:36:08+00:00",
+    "duration_s": 2078.738,
+    "clips": [
+      {
+        "file": "video-1785_singular_display.MOV",
+        "duration_s": 180.011667,
+        "fps": 29.998,
+        "width": 1440,
+        "height": 1920,
+        "recorded_at": "2026-11-08T19:36:08+00:00",
+        "session_offset_s": 0.0
+      },
+      {
+        "file": "video-1793_singular_display.MOV",
+        "duration_s": 180.003333,
+        "fps": 29.988,
+        "width": 1392,
+        "height": 1856,
+        "recorded_at": "2026-11-08T19:39:12+00:00",
+        "session_offset_s": 180.012
+      },
+      {
+        "file": "video-1801_singular_display.MOV",
+        "duration_s": 180.025,
+        "fps": 29.99,
+        "width": 1456,
+        "height": 1936,
+        "recorded_at": "2026-11-08T19:42:23+00:00",
+        "session_offset_s": 360.015
+      },
+      {
+        "file": "video-1810_singular_display.MOV",
+        "duration_s": 180.01,
+        "fps": 29.998,
+        "width": 1536,
+        "height": 2048,
+        "recorded_at": "2026-11-08T19:45:28+00:00",
+        "session_offset_s": 540.04
+      },
+      {
+        "file": "mcp_video-1825_singular_display.MOV",
+        "duration_s": 180.0,
+        "fps": 29.989,
+        "width": 1552,
+        "height": 2064,
+        "recorded_at": "2026-11-08T19:48:34+00:00",
+        "session_offset_s": 720.05
+      },
+      {
+        "file": "video-1817_singular_display.MOV",
+        "duration_s": 180.0,
+        "fps": 29.983,
+        "width": 1472,
+        "height": 1968,
+        "recorded_at": "2026-11-08T19:51:39+00:00",
+        "session_offset_s": 900.05
+      },
+      {
+        "file": "mcp_video-1846_singular_display.MOV",
+        "duration_s": 300.033008,
+        "fps": 29.99,
+        "width": 1376,
+        "height": 1840,
+        "recorded_at": "2026-11-08T19:55:24+00:00",
+        "session_offset_s": 1080.05
+      },
+      {
+        "file": "mcp_video-1839_singular_display.MOV",
+        "duration_s": 206.030013,
+        "fps": 29.986,
+        "width": 1552,
+        "height": 2064,
+        "recorded_at": "2026-11-08T20:02:29+00:00",
+        "session_offset_s": 1380.083
+      },
+      {
+        "file": "video-1759_singular_display.MOV",
+        "duration_s": 151.315,
+        "fps": 29.997,
+        "width": 1472,
+        "height": 1968,
+        "recorded_at": "2026-11-08T20:05:58+00:00",
+        "session_offset_s": 1586.113
+      },
+      {
+        "file": "video-1768_singular_display.MOV",
+        "duration_s": 171.54,
+        "fps": 29.999,
+        "width": 1376,
+        "height": 1824,
+        "recorded_at": "2026-11-08T20:08:33+00:00",
+        "session_offset_s": 1737.428
+      },
+      {
+        "file": "video-1741_singular_display.MOV",
+        "duration_s": 123.641667,
+        "fps": 29.998,
+        "width": 1504,
+        "height": 2000,
+        "recorded_at": "2026-11-08T20:11:26+00:00",
+        "session_offset_s": 1908.968
+      },
+      {
+        "file": "video-1729_singular_display.MOV",
+        "duration_s": 46.128333,
+        "fps": 30.003,
+        "width": 1456,
+        "height": 1936,
+        "recorded_at": "2026-11-08T20:15:27+00:00",
+        "session_offset_s": 2032.61
+      }
+    ]
+  },
+  {
+    "session_id": "session_02",
+    "start_utc": "2026-11-09T18:23:51+00:00",
+    "duration_s": 1875.957,
+    "clips": [
+      {
+        "file": "mcp_video-1849_singular_display.MOV",
+        "duration_s": 212.413021,
+        "fps": 29.989,
+        "width": 1376,
+        "height": 1840,
+        "recorded_at": "2026-11-09T18:23:51+00:00",
+        "session_offset_s": 0.0
+      },
+      {
+        "file": "mcp_video-1856_singular_display.MOV",
+        "duration_s": 300.016016,
+        "fps": 29.998,
+        "width": 1504,
+        "height": 2000,
+        "recorded_at": "2026-11-09T18:30:18+00:00",
+        "session_offset_s": 212.413
+      },
+      {
+        "file": "mcp_video-1859_singular_display.MOV",
+        "duration_s": 260.824023,
+        "fps": 29.993,
+        "width": 1568,
+        "height": 2096,
+        "recorded_at": "2026-11-09T18:37:12+00:00",
+        "session_offset_s": 512.429
+      },
+      {
+        "file": "mcp_video-1866_singular_display.MOV",
+        "duration_s": 300.016016,
+        "fps": 29.995,
+        "width": 1376,
+        "height": 1840,
+        "recorded_at": "2026-11-09T18:50:16+00:00",
+        "session_offset_s": 773.253
+      },
+      {
+        "file": "video-1750_singular_display.MOV",
+        "duration_s": 135.218333,
+        "fps": 29.996,
+        "width": 1616,
+        "height": 2144,
+        "recorded_at": "2026-11-09T19:03:51+00:00",
+        "session_offset_s": 1073.269
+      },
+      {
+        "file": "video-1831_singular_display.MOV",
+        "duration_s": 190.1,
+        "fps": 30.005,
+        "width": 1376,
+        "height": 1840,
+        "recorded_at": "2026-11-09T19:07:42+00:00",
+        "session_offset_s": 1208.487
+      },
+      {
+        "file": "mcp_video-1873_singular_display.MOV",
+        "duration_s": 300.066016,
+        "fps": 29.993,
+        "width": 1568,
+        "height": 2080,
+        "recorded_at": "2026-11-09T19:15:25+00:00",
+        "session_offset_s": 1398.587
+      },
+      {
+        "file": "video-1777_singular_display.MOV",
+        "duration_s": 177.303333,
+        "fps": 29.994,
+        "width": 1376,
+        "height": 1840,
+        "recorded_at": "2026-11-09T19:21:27+00:00",
+        "session_offset_s": 1698.653
+      }
+    ]
+  }
+]

@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "exercise_types": [
+    {
+      "id": 1,
+      "name": "barbell_bench_press",
+      "display_name": "Barbell Bench Press"
+    },
+    {
+      "id": 2,
+      "name": "incline_barbell_bench_press",
+      "display_name": "Incline Barbell Bench Press"
+    },
+    {
+      "id": 3,
+      "name": "dumbbell_bench_press",
+      "display_name": "Dumbbell Bench Press"
+    },
+    {
+      "id": 4,
+      "name": "incline_dumbbell_bench_press",
+      "display_name": "Incline Dumbbell Bench Press"
+    },
+    {
+      "id": 5,
+      "name": "dumbbell_fly",
+      "display_name": "Dumbbell Fly"
+    },
+    {
+      "id": 6,
+      "name": "cable_fly",
+      "display_name": "Cable Fly"
+    },
+    {
+      "id": 7,
+      "name": "chest_press_machine",
+      "display_name": "Chest Press Machine"
+    },
+    {
+      "id": 8,
+      "name": "pec_deck",
+      "display_name": "Pec Deck"
+    },
+    {
+      "id": 9,
+      "name": "push_up",
+      "display_name": "Push-up"
+    },
+    {
+      "id": 10,
+      "name": "dip",
+      "display_name": "Dip"
+    },
+    {
+      "id": 11,
+      "name": "barbell_squat",
+      "display_name": "Barbell Squat"
+    },
+    {
+      "id": 12,
+      "name": "goblet_squat",
+      "display_name": "Goblet Squat"
+    },
+    {
+      "id": 13,
+      "name": "leg_press",
+      "display_name": "Leg Press"
+    },
+    {
+      "id": 14,
+      "name": "hack_squat",
+      "display_name": "Hack Squat"
+    },
+    {
+      "id": 15,
+      "name": "lunge",
+      "display_name": "Lunge"
+    },
+    {
+      "id": 16,
+      "name": "bulgarian_split_squat",
+      "display_name": "Bulgarian Split Squat"
+    },
+    {
+      "id": 17,
+      "name": "leg_extension",
+      "display_name": "Leg Extension"
+    },
+    {
+      "id": 18,
+      "name": "leg_curl",
+      "display_name": "Leg Curl"
+    },
+    {
+      "id": 19,
+      "name": "romanian_deadlift",
+      "display_name": "Romanian Deadlift"
+    },
+    {
+      "id": 20,
+      "name": "deadlift",
+      "display_name": "Deadlift"
+    },
+    {
+      "id": 21,
+      "name": "hip_thrust",
+      "display_name": "Hip Thrust"
+    },
+    {
+      "id": 22,
+      "name": "calf_raise",
+      "display_name": "Calf Raise"
+    },
+    {
+      "id": 23,
+      "name": "pull_up",
+      "display_name": "Pull-up"
+    },
+    {
+      "id": 24,
+      "name": "lat_pulldown",
+      "display_name": "Lat Pulldown"
+    },
+    {
+      "id": 25,
+      "name": "seated_cable_row",
+      "display_name": "Seated Cable Row"
+    },
+    {
+      "id": 26,
+      "name": "barbell_row",
+      "display_name": "Barbell Row"
+    },
+    {
+      "id": 27,
+      "name": "dumbbell_row",
+      "display_name": "Dumbbell Row"
+    },
+    {
+      "id": 28,
+      "name": "t_bar_row",
+      "display_name": "T-Bar Row"
+    },
+    {
+      "id": 29,
+      "name": "face_pull",
+      "display_name": "Face Pull"
+    },
+    {
+      "id": 30,
+      "name": "overhead_press",
+      "display_name": "Overhead Press"
+    },
+    {
+      "id": 31,
+      "name": "dumbbell_shoulder_press",
+      "display_name": "Dumbbell Shoulder Press"
+    },
+    {
+      "id": 32,
+      "name": "shoulder_press_machine",
+      "display_name": "Shoulder Press Machine"
+    },
+    {
+      "id": 33,
+      "name": "lateral_raise",
+      "display_name": "Lateral Raise"
+    },
+    {
+      "id": 34,
+      "name": "rear_delt_fly",
+      "display_name": "Rear Delt Fly"
+    },
+    {
+      "id": 35,
+      "name": "barbell_curl",
+      "display_name": "Barbell Curl"
+    },
+    {
+      "id": 36,
+      "name": "dumbbell_curl",
+      "display_name": "Dumbbell Curl"
+    },
+    {
+      "id": 37,
+      "name": "hammer_curl",
+      "display_name": "Hammer Curl"
+    },
+    {
+      "id": 38,
+      "name": "preacher_curl",
+      "display_name": "Preacher Curl"
+    },
+    {
+      "id": 39,
+      "name": "cable_curl",
+      "display_name": "Cable Curl"
+    },
+    {
+      "id": 40,
+      "name": "tricep_pushdown",
+      "display_name": "Tricep Pushdown"
+    },
+    {
+      "id": 41,
+      "name": "overhead_tricep_extension",
+      "display_name": "Overhead Tricep Extension"
+    },
+    {
+      "id": 42,
+      "name": "skull_crusher",
+      "display_name": "Skull Crusher"
+    },
+    {
+      "id": 43,
+      "name": "plank",
+      "display_name": "Plank"
+    },
+    {
+      "id": 44,
+      "name": "crunch",
+      "display_name": "Crunch"
+    },
+    {
+      "id": 45,
+      "name": "cable_crunch",
+      "display_name": "Cable Crunch"
+    },
+    {
+      "id": 46,
+      "name": "hanging_leg_raise",
+      "display_name": "Hanging Leg Raise"
+    },
+    {
+      "id": 47,
+      "name": "bu",
+      "display_name": "bu"
+    },
+    {
+      "id": 48,
+      "name": "chest_butterfly",
+      "display_name": "Chest Butterfly"
+    }
+  ]
+}
