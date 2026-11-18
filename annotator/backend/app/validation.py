@@ -5,7 +5,7 @@ Mirrors frontend/src/domain/validation.ts (which runs live in the UI); keep the 
 
 from __future__ import annotations
 
-from .models import SessionAnnotation, ValidationIssue, ValidationResult
+from .models import BAR_LOADED, SessionAnnotation, ValidationIssue, ValidationResult
 
 EPS = 1e-3
 
@@ -48,6 +48,12 @@ def validate_annotation(annotation: SessionAnnotation) -> ValidationResult:
             add("error", "set_missing_exercise", f"{name}: choose the exercise, or tick Unknown.", at)
         if not info.weight_unknown and not (info.weight and info.weight > 0):
             add("error", "set_missing_weight", f"{name}: enter the weight, or tick Unknown.", at)
+        if info.equipment in BAR_LOADED and not info.weight_unknown:
+            bar = info.bar_weight or 0
+            if not bar > 0:
+                add("error", "set_missing_bar_weight", f"{name}: enter the empty bar's weight.", at)
+            elif info.weight and bar > info.weight:
+                add("error", "bar_heavier_than_total", f"{name}: the bar weighs more than the total.", at)
         if not info.equipment:
             add("warning", "set_missing_equipment", f"{name}: equipment not chosen.", at)
         reps = [r for r in annotation.repetitions if seg.start_time <= r.midpoint < seg.end_time]

@@ -20,8 +20,19 @@ export function emptySet(): SetInfo {
     weight: null,
     weight_unit: "lb",
     weight_unknown: false,
+    bar_weight: null,
     notes: "",
   };
+}
+
+/** Equipment loaded with plates on a bar. These sets also record the bar's weight. Mirrors backend BAR_LOADED. */
+export const BAR_LOADED = ["barbell", "ez_bar", "smith_machine"];
+export const isBarLoaded = (equipment: string) => BAR_LOADED.includes(equipment);
+
+/** Plates per side for a bar-loaded set, or null when the weight or the bar weight is missing. */
+export function platesPerSide(info: SetInfo): number | null {
+  if (!isBarLoaded(info.equipment) || info.weight_unknown || info.weight == null || info.bar_weight == null) return null;
+  return (info.weight - info.bar_weight) / 2;
 }
 
 export function segmentIndexAt(segments: Segment[], time: number): number {

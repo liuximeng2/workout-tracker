@@ -17,7 +17,7 @@ ANNOTATIONS_DIR = DATA_DIR / "annotations"          # human ground truth (commit
 TAXONOMY_PATH = ANNOTATIONS_DIR / "exercise_types.json"
 
 DATASET_NAME = os.environ.get("WT_DATASET_NAME", "Workout Tracker")
-TOOL_VERSION = "0.2.0"
+TOOL_VERSION = "0.3.0"
 
 # Session ids and annotator names end up in file names, so keep them simple.
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")

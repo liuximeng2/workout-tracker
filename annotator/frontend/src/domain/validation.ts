@@ -1,6 +1,7 @@
 // Live checklist shown in the UI. Mirrors backend/app/validation.py (which gates "Mark complete").
 import type { SessionAnnotation, ValidationIssue, ValidationResult } from "../types";
 import { formatShort } from "./format";
+import { isBarLoaded } from "./segments";
 
 const EPS = 1e-3;
 
@@ -39,6 +40,11 @@ export function validateAnnotation(a: SessionAnnotation, pendingRepStart: number
     }
     if (!info.exercise_unknown && !info.exercise_type) add("error", "set_missing_exercise", `${name}: choose the exercise, or tick Unknown.`, at);
     if (!info.weight_unknown && !(info.weight && info.weight > 0)) add("error", "set_missing_weight", `${name}: enter the weight, or tick Unknown.`, at);
+    if (isBarLoaded(info.equipment) && !info.weight_unknown) {
+      const bar = info.bar_weight ?? 0;
+      if (!(bar > 0)) add("error", "set_missing_bar_weight", `${name}: enter the empty bar's weight.`, at);
+      else if (info.weight && bar > info.weight) add("error", "bar_heavier_than_total", `${name}: the bar weighs more than the total.`, at);
+    }
     if (!info.equipment) add("warning", "set_missing_equipment", `${name}: equipment not chosen.`, at);
     const reps = a.repetitions.filter((r) => r.midpoint >= seg.start_time && r.midpoint < seg.end_time);
     if (!reps.some((r) => r.quality === "good")) add("error", "set_no_reps", `${name}: no full reps marked yet (A at each rep start, D at the end).`, at);

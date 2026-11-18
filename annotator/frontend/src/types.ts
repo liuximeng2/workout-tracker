@@ -20,6 +20,8 @@ export interface SetInfo {
   weight: number | null; // lb; dumbbells: ONE dumbbell
   weight_unit: WeightUnit;
   weight_unknown: boolean;
+  // Bar-loaded equipment only: the empty bar's weight. Barbell sets are scored on plates per side.
+  bar_weight?: number | null;
   notes: string;
 }
 

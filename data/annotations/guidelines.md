@@ -26,8 +26,10 @@ Every second of the session gets exactly one label.
 ## Set details
 
 - **Exercise:** the list covers the major gym exercises. If one is missing, type its name and pick "+ Add …"; it's then available to everyone. Use the most specific name the video supports, e.g. *Incline Dumbbell Bench Press* rather than *Bench Press*.
-- **Weight, in lb:** for dumbbells, the weight of **one** dumbbell (assume both are the same: a pair of 25s is 25 lb). For a barbell, bar + plates (a standard bar is 45 lb). For a machine or cable, the stack / pin setting.
-- **Unknown:** tick it when the video really doesn't show the exercise or the weight. A wrong guess is worse than Unknown. If you *know* the weight but the video doesn't show it (e.g. it was your own session), still enter it and add the note "known, not visible".
+- **Weight, in lb:** for dumbbells, the weight of **one** dumbbell (assume both are the same: a pair of 25s is 25 lb). For a barbell, the total: bar + plates. For a machine or cable, the stack / pin setting.
+- **Bar weight (barbell, EZ bar, Smith machine):** also enter the empty bar's weight in the *Bar* field. Use the real bar, not an assumed 45 lb (the bar in `session_01` is 25 lb). The bar's weight usually can't be seen in the video, so barbell sets are scored on the **plates per side**, (total − bar) / 2, which the tool shows under the field.
+- **Pneumatic / digital resistance machines** (a screen shows the resistance, no weight stack): enter the number on the screen in its unit, with no conversion (e.g. 21.9 lb on the chest butterfly in `session_01`). One screen for both arms: enter that number. One screen per arm: enter one side, as with dumbbells.
+- **Weight only when the video shows it:** enter the weight only if the video lets you work it out: the dumbbell label, the plates, the pin or the display is readable in this set, in the setup before it, or earlier with the same weight kept on since (e.g. the plates were loaded on camera two sets ago and nothing changed). Otherwise tick **Unknown**, even if you know the real weight. Unknown means "can't be told from the video", which is what an agent should answer too. A wrong guess is worse than Unknown.
 
 ## Before marking complete
 

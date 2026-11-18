@@ -1,6 +1,6 @@
 import type { ExerciseType, RepQuality, Repetition, Segment, SegmentLabel, SetInfo } from "../types";
 import { formatClock, formatDuration, parseTimestamp } from "../domain/format";
-import { LABEL_META } from "../domain/segments";
+import { isBarLoaded, LABEL_META, platesPerSide } from "../domain/segments";
 import { countReps, QUALITY_LABELS } from "../domain/reps";
 import { ExerciseSelect } from "./ExerciseSelect";
 
@@ -75,7 +75,9 @@ export function SetPanel(p: Props) {
 function SetForm(p: Props & { info: SetInfo }) {
   const { info, reps } = p;
   const exerciseDone = info.exercise_unknown || !!info.exercise_type;
-  const weightDone = info.weight_unknown || (info.weight ?? 0) > 0;
+  const barLoaded = isBarLoaded(info.equipment);
+  const perSide = platesPerSide(info);
+  const weightDone = info.weight_unknown || ((info.weight ?? 0) > 0 && (!barLoaded || (info.bar_weight ?? 0) > 0));
   const counted = countReps(reps);
   const notCounted = reps.length - counted;
   const repsDone = counted > 0;
@@ -83,7 +85,7 @@ function SetForm(p: Props & { info: SetInfo }) {
     info.equipment === "dumbbell" || info.equipment === "kettlebell"
       ? "Weight of ONE dumbbell (assume both are the same)."
       : info.equipment === "barbell" || info.equipment === "ez_bar" || info.equipment === "smith_machine"
-        ? "Bar + plates."
+        ? "Total = bar + plates. Also enter the empty bar's weight: barbell sets are scored on plates per side."
         : info.equipment === "machine" || info.equipment === "cable"
           ? "The stack / pin setting."
           : "Dumbbells: one dumbbell. Barbell: bar + plates. Machine: stack setting.";
@@ -133,6 +135,22 @@ function SetForm(p: Props & { info: SetInfo }) {
           <span className="muted">lb</span>
           <Unknown checked={info.weight_unknown} onChange={(v) => p.onPatchSet({ weight_unknown: v })} />
         </div>
+        {barLoaded && (
+          <div className="row">
+            <span className="muted">Bar</span>
+            <input
+              className="weight-input"
+              type="number"
+              min={0}
+              step={0.5}
+              inputMode="decimal"
+              placeholder="e.g. 45"
+              value={info.bar_weight ?? ""}
+              onChange={(e) => p.onPatchSet({ bar_weight: e.target.value === "" ? null : Number(e.target.value) })}
+            />
+            <span className="muted">lb{perSide != null ? ` · ${perSide} lb plates per side` : ""}</span>
+          </div>
+        )}
         <p className="muted small">{weightHint}</p>
       </Step>
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ANNOTATIONS_DIR, NAME_RE, TAXONOMY_PATH, TOOL_VERSION, ensure_data_dirs
-from .models import ExerciseType, Repetition, Segment, SessionAnnotation, Taxonomy
+from .models import BAR_LOADED, ExerciseType, Repetition, Segment, SessionAnnotation, Taxonomy
 
 SEED_EXERCISES = [
     # chest
@@ -186,6 +186,10 @@ def to_workout_log(annotation: SessionAnnotation) -> dict[str, Any]:
         weight = None
         if info and not info.weight_unknown and info.weight is not None:
             weight = {"value": info.weight, "unit": info.weight_unit}
+            # Barbell sets are scored on plates per side: the bar's weight usually isn't visible.
+            if info.equipment in BAR_LOADED and info.bar_weight is not None:
+                weight["bar"] = info.bar_weight
+                weight["per_side"] = (info.weight - info.bar_weight) / 2
         counted = [r for r in reps if r.quality == "good"]
         sets_out.append({
             "set_id": set_id,
@@ -241,14 +245,15 @@ def sets_to_csv(annotations: list[SessionAnnotation]) -> str:
     writer = csv.writer(buffer)
     writer.writerow([
         "session_id", "annotator", "set_id", "exercise", "equipment", "weight", "weight_unit",
-        "reps", "reps_not_counted", "start", "end", "duration", "notes",
+        "bar_weight", "per_side", "reps", "reps_not_counted", "start", "end", "duration", "notes",
     ])
     for annotation in annotations:
         for s in to_workout_log(annotation)["sets"]:
             w = s["weight"] or {}
             writer.writerow([
                 annotation.session_id, annotation.annotator_id, s["set_id"], s["exercise"] or "",
-                s["equipment"] or "", w.get("value", ""), w.get("unit", ""), s["reps"], s["reps_not_counted"],
+                s["equipment"] or "", w.get("value", ""), w.get("unit", ""), w.get("bar", ""), w.get("per_side", ""),
+                s["reps"], s["reps_not_counted"],
                 f"{s['start']:.3f}", f"{s['end']:.3f}", f"{s['end'] - s['start']:.3f}", s["notes"],
             ])
     return buffer.getvalue()

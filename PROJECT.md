@@ -1,6 +1,6 @@
 # Workout Tracker: Project Overview
 
-> **Status:** Draft v0.6 (2026-11-15). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
+> **Status:** Draft v0.7 (2026-11-15). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
 
 ## 1. One-line summary
 
@@ -127,6 +127,8 @@ Notes:
 
 - Times are seconds on the **stitched session timeline**: the clips are played back to back, and clip *k* starts at the sum of the durations of clips 1…*k*−1 (`session_offset_s` in `data/sessions.json`). Segments may span clip boundaries.
 - **Weight is in lb.** For dumbbells it's the weight of **one** dumbbell (both are assumed equal, so a pair of 25s is 25 lb). For a barbell it's bar + plates, and for a machine it's the stack setting.
+- **Barbell sets are scored on plates per side.** The bar's weight usually can't be seen (the bar in `session_01` is 25 lb, not the standard 45 lb), so for bar-loaded equipment (barbell, EZ bar, Smith machine) the weight object also carries `"bar"` and `"per_side"` = (value − bar) / 2, e.g. `{"value": 75, "unit": "lb", "bar": 25, "per_side": 25}`. The scorer compares `per_side`; an agent only needs to output `per_side` for these sets.
+- **Ground-truth weight means "visible".** Annotators enter a weight only when the video lets you work it out (in the set, its setup, or carried over from an earlier set with no change since), and leave it `null` otherwise. So `weight: null` in the ground truth means the correct answer is to abstain.
 - **Reps count full reps only.** Partial and failed reps are recorded (`reps_not_counted`) but not counted. One-arm / one-leg exercises count as 1: a left + right pair is one rep, and both sides together are one set.
 - Exercise names come from a vocabulary of the **major gym exercises** (`data/annotations/exercise_types.json`). Annotators can add missing ones while annotating.
 - **Abstaining:** `exercise: null` and/or `weight: null` mean "can't tell from the video". This is preferred over a wrong guess, and the scoring in §6.2 rewards it.
@@ -306,6 +308,8 @@ Principles:
 - ✅ The `mcp_` filename prefix is an AirDrop/phone artifact with no meaning, so it's ignored.
 - ✅ Weight is in **lb**. For dumbbells it's the weight of **one** dumbbell (both assumed equal); for a barbell, bar + plates; for a machine, the stack setting.
 - ✅ Abstaining on exercise or weight is rewarded over a wrong guess.
+- ✅ Ground-truth weight is filled in only when the video shows it (including carried over from an earlier set); otherwise it's Unknown, even if the real weight is known.
+- ✅ Barbell sets are scored on plates per side, not the total, since the bar's weight isn't visible. The annotator records the bar's weight separately.
 - ✅ Audio is dropped.
 - ✅ We'll build our own human annotation tool, and it exports the same schema as the agent.
 - ✅ Exercise vocabulary: the major gym exercises for now; annotators can add more while annotating.

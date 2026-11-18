@@ -11,6 +11,8 @@ AnnotationStatus = Literal["unannotated", "in_progress", "complete"]
 # Only "good" (full) reps are counted; partial and failed reps are kept for reference but not counted.
 RepQuality = Literal["good", "partial", "failed"]
 WeightUnit = Literal["lb", "kg"]
+# Equipment loaded with plates on a bar; these sets also record bar_weight. Mirrors frontend BAR_LOADED.
+BAR_LOADED = ("barbell", "ez_bar", "smith_machine")
 
 
 class ExerciseType(BaseModel):
@@ -35,6 +37,10 @@ class SetInfo(BaseModel):
     weight: float | None = None
     weight_unit: WeightUnit = "lb"
     weight_unknown: bool = False
+    # Bar-loaded equipment only (barbell, EZ bar, Smith machine): the empty bar's weight. The bar's weight
+    # usually can't be read from the video, so barbell sets are scored on the plates per side,
+    # (weight - bar_weight) / 2, which can.
+    bar_weight: float | None = None
     notes: str = ""
 
 
