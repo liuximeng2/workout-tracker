@@ -155,7 +155,7 @@ Notes:
 **Output**
 
 - Export JSON in **exactly the §5.2 schema**, so a ground-truth file and an agent's prediction can be scored by the same script.
-- Autosave and resume. Record the annotator's ID and the tool version in the file.
+- Autosave and resume. Record the tool version in the file. There is one shared annotation per session.
 - Validation before export: no gaps or overlaps, every `exercising` segment has a set entry, and reps > 0.
 
 **Process**
@@ -246,7 +246,7 @@ workout-tracker/
 │   └── annotations/               human ground truth                           [git]
 │       ├── guidelines.md          labeling rules (when a set starts, weight, rep counting, …)
 │       ├── exercise_types.json    exercise taxonomy with stable IDs
-│       └── <session_id>.<annotator>.json
+│       └── <session_id>.json
 │
 ├── schema/
 │   └── workout_log.schema.json    JSON Schema of the §5.2 log; shared by the annotator, the agents and the scorer

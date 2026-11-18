@@ -2,10 +2,9 @@
   "schema_version": 1,
   "tool_version": "0.3.0",
   "session_id": "session_02",
-  "annotator_id": "Burney",
   "duration_seconds": 1875.957,
   "fps": 30.0,
-  "annotation_status": "complete",
+  "annotation_status": "in_progress",
   "notes": "",
   "segments": [
     {
@@ -38,14 +37,14 @@
       "segment_id": 3,
       "label": "setup",
       "start_time": 54.129,
-      "end_time": 75.948,
+      "end_time": 75.629,
       "notes": "add 45lb plate to each side",
       "set": null
     },
     {
       "segment_id": 4,
       "label": "exercising",
-      "start_time": 75.948,
+      "start_time": 75.629,
       "end_time": 145.461,
       "notes": "",
       "set": {
@@ -362,7 +361,7 @@
       "segment_id": 31,
       "label": "exercising",
       "start_time": 1515.731,
-      "end_time": 1560.326,
+      "end_time": 1551.321,
       "notes": "",
       "set": {
         "exercise_type": "leg_extension",
@@ -379,7 +378,7 @@
     {
       "segment_id": 32,
       "label": "rest",
-      "start_time": 1560.326,
+      "start_time": 1551.321,
       "end_time": 1708.341,
       "notes": "",
       "set": null
@@ -458,36 +457,36 @@
     {
       "repetition_id": 2,
       "start_time": 18.110795454545457,
-      "end_time": 21.6884,
-      "midpoint": 19.899597727272727,
-      "duration": 3.5776045454545446,
+      "end_time": 21.067142210144926,
+      "midpoint": 19.58896883234519,
+      "duration": 2.956346755599469,
       "quality": "good",
       "notes": ""
     },
     {
       "repetition_id": 3,
-      "start_time": 21.6884,
-      "end_time": 24.8042,
-      "midpoint": 23.2463,
-      "duration": 3.1158,
+      "start_time": 21.186028079710145,
+      "end_time": 23.890398550724637,
+      "midpoint": 22.53821331521739,
+      "duration": 2.7043704710144922,
       "quality": "good",
       "notes": ""
     },
     {
       "repetition_id": 4,
-      "start_time": 24.8042,
+      "start_time": 24.1893115942029,
       "end_time": 27.8912,
-      "midpoint": 26.347700000000003,
-      "duration": 3.0869999999999997,
+      "midpoint": 26.04025579710145,
+      "duration": 3.701888405797103,
       "quality": "good",
       "notes": ""
     },
     {
       "repetition_id": 5,
-      "start_time": 27.8912,
+      "start_time": 27.89288949275362,
       "end_time": 30.8174,
-      "midpoint": 29.354300000000002,
-      "duration": 2.926199999999998,
+      "midpoint": 29.35514474637681,
+      "duration": 2.924510507246378,
       "quality": "good",
       "notes": ""
     },
@@ -521,23 +520,14 @@
     {
       "repetition_id": 9,
       "start_time": 40.0764,
-      "end_time": 42.6263,
-      "midpoint": 41.35135,
-      "duration": 2.549900000000001,
+      "end_time": 43.73641304347826,
+      "midpoint": 41.90640652173913,
+      "duration": 3.6600130434782585,
       "quality": "good",
       "notes": ""
     },
     {
       "repetition_id": 10,
-      "start_time": 42.6263,
-      "end_time": 48.9744,
-      "midpoint": 45.80035,
-      "duration": 6.348100000000002,
-      "quality": "good",
-      "notes": ""
-    },
-    {
-      "repetition_id": 11,
       "start_time": 96.44288277511963,
       "end_time": 102.4088,
       "midpoint": 99.42584138755981,
@@ -546,7 +536,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 12,
+      "repetition_id": 11,
       "start_time": 102.4088,
       "end_time": 105.8476,
       "midpoint": 104.12819999999999,
@@ -555,7 +545,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 13,
+      "repetition_id": 12,
       "start_time": 105.8476,
       "end_time": 109.0686,
       "midpoint": 107.4581,
@@ -564,7 +554,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 14,
+      "repetition_id": 13,
       "start_time": 109.0686,
       "end_time": 112.6999,
       "midpoint": 110.88425000000001,
@@ -573,7 +563,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 15,
+      "repetition_id": 14,
       "start_time": 112.6999,
       "end_time": 116.2419,
       "midpoint": 114.4709,
@@ -582,7 +572,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 16,
+      "repetition_id": 15,
       "start_time": 116.2419,
       "end_time": 120.7141,
       "midpoint": 118.47800000000001,
@@ -591,7 +581,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 17,
+      "repetition_id": 16,
       "start_time": 120.7141,
       "end_time": 124.2314,
       "midpoint": 122.47274999999999,
@@ -600,7 +590,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 18,
+      "repetition_id": 17,
       "start_time": 124.2314,
       "end_time": 128.8827,
       "midpoint": 126.55705,
@@ -609,7 +599,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 19,
+      "repetition_id": 18,
       "start_time": 128.8827,
       "end_time": 133.7431,
       "midpoint": 131.3129,
@@ -618,7 +608,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 20,
+      "repetition_id": 19,
       "start_time": 133.7431,
       "end_time": 139.3023,
       "midpoint": 136.5227,
@@ -627,7 +617,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 21,
+      "repetition_id": 20,
       "start_time": 224.3713,
       "end_time": 227.8657,
       "midpoint": 226.11849999999998,
@@ -636,7 +626,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 22,
+      "repetition_id": 21,
       "start_time": 227.8657,
       "end_time": 231.212,
       "midpoint": 229.53885,
@@ -645,7 +635,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 23,
+      "repetition_id": 22,
       "start_time": 231.212,
       "end_time": 234.5169,
       "midpoint": 232.86444999999998,
@@ -654,7 +644,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 24,
+      "repetition_id": 23,
       "start_time": 234.5169,
       "end_time": 239.1277,
       "midpoint": 236.82229999999998,
@@ -663,7 +653,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 25,
+      "repetition_id": 24,
       "start_time": 239.1277,
       "end_time": 244.1336,
       "midpoint": 241.63065,
@@ -672,7 +662,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 26,
+      "repetition_id": 25,
       "start_time": 244.1336,
       "end_time": 247.8944,
       "midpoint": 246.014,
@@ -681,7 +671,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 27,
+      "repetition_id": 26,
       "start_time": 247.8944,
       "end_time": 251.5343,
       "midpoint": 249.71435,
@@ -690,7 +680,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 28,
+      "repetition_id": 27,
       "start_time": 251.5343,
       "end_time": 255.7172,
       "midpoint": 253.62574999999998,
@@ -699,7 +689,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 29,
+      "repetition_id": 28,
       "start_time": 255.7172,
       "end_time": 259.1929,
       "midpoint": 257.45505,
@@ -708,7 +698,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 30,
+      "repetition_id": 29,
       "start_time": 259.1929,
       "end_time": 263.4841,
       "midpoint": 261.3385,
@@ -717,7 +707,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 31,
+      "repetition_id": 30,
       "start_time": 263.4841,
       "end_time": 266.9824,
       "midpoint": 265.23325,
@@ -726,7 +716,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 32,
+      "repetition_id": 31,
       "start_time": 266.9824,
       "end_time": 270.6212,
       "midpoint": 268.80179999999996,
@@ -735,7 +725,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 33,
+      "repetition_id": 32,
       "start_time": 423.45731160287085,
       "end_time": 431.995,
       "midpoint": 427.7261558014354,
@@ -744,7 +734,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 34,
+      "repetition_id": 33,
       "start_time": 431.995,
       "end_time": 436.7675,
       "midpoint": 434.38125,
@@ -753,7 +743,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 35,
+      "repetition_id": 34,
       "start_time": 436.7675,
       "end_time": 441.595,
       "midpoint": 439.18125,
@@ -762,7 +752,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 36,
+      "repetition_id": 35,
       "start_time": 441.595,
       "end_time": 446.2082,
       "midpoint": 443.90160000000003,
@@ -771,7 +761,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 37,
+      "repetition_id": 36,
       "start_time": 446.2082,
       "end_time": 451.5648,
       "midpoint": 448.88649999999996,
@@ -780,7 +770,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 38,
+      "repetition_id": 37,
       "start_time": 451.5648,
       "end_time": 457.1839,
       "midpoint": 454.37435,
@@ -789,7 +779,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 39,
+      "repetition_id": 38,
       "start_time": 457.1839,
       "end_time": 461.9761,
       "midpoint": 459.58,
@@ -798,7 +788,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 40,
+      "repetition_id": 39,
       "start_time": 461.9761,
       "end_time": 469.1479,
       "midpoint": 465.562,
@@ -807,7 +797,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 41,
+      "repetition_id": 40,
       "start_time": 631.6103468899522,
       "end_time": 641.8861,
       "midpoint": 636.7482234449761,
@@ -816,7 +806,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 42,
+      "repetition_id": 41,
       "start_time": 641.8861,
       "end_time": 645.6953,
       "midpoint": 643.7907,
@@ -825,7 +815,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 43,
+      "repetition_id": 42,
       "start_time": 645.6953,
       "end_time": 650.3677,
       "midpoint": 648.0315,
@@ -834,7 +824,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 44,
+      "repetition_id": 43,
       "start_time": 650.3677,
       "end_time": 655.7304,
       "midpoint": 653.0490500000001,
@@ -843,7 +833,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 45,
+      "repetition_id": 44,
       "start_time": 655.7304,
       "end_time": 660.8254,
       "midpoint": 658.2779,
@@ -852,7 +842,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 46,
+      "repetition_id": 45,
       "start_time": 660.8254,
       "end_time": 665.318,
       "midpoint": 663.0717,
@@ -861,7 +851,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 47,
+      "repetition_id": 46,
       "start_time": 665.318,
       "end_time": 671.9992,
       "midpoint": 668.6586,
@@ -870,7 +860,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 48,
+      "repetition_id": 47,
       "start_time": 799.1166,
       "end_time": 808.8338,
       "midpoint": 803.9752,
@@ -879,7 +869,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 49,
+      "repetition_id": 48,
       "start_time": 808.8338,
       "end_time": 813.8653,
       "midpoint": 811.34955,
@@ -888,7 +878,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 50,
+      "repetition_id": 49,
       "start_time": 813.8653,
       "end_time": 819.4638,
       "midpoint": 816.66455,
@@ -897,7 +887,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 51,
+      "repetition_id": 50,
       "start_time": 819.4638,
       "end_time": 824.304,
       "midpoint": 821.8839,
@@ -906,7 +896,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 52,
+      "repetition_id": 51,
       "start_time": 824.304,
       "end_time": 829.511,
       "midpoint": 826.9075,
@@ -915,7 +905,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 53,
+      "repetition_id": 52,
       "start_time": 829.511,
       "end_time": 836.9819,
       "midpoint": 833.24645,
@@ -924,7 +914,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 54,
+      "repetition_id": 53,
       "start_time": 961.6882,
       "end_time": 967.3902,
       "midpoint": 964.5392,
@@ -933,7 +923,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 55,
+      "repetition_id": 54,
       "start_time": 967.3902,
       "end_time": 971.5877,
       "midpoint": 969.48895,
@@ -942,7 +932,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 56,
+      "repetition_id": 55,
       "start_time": 971.5877,
       "end_time": 976.5403,
       "midpoint": 974.0640000000001,
@@ -951,7 +941,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 57,
+      "repetition_id": 56,
       "start_time": 976.5403,
       "end_time": 981.3745,
       "midpoint": 978.9574,
@@ -960,7 +950,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 58,
+      "repetition_id": 57,
       "start_time": 981.3745,
       "end_time": 986.4253,
       "midpoint": 983.8999,
@@ -969,7 +959,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 59,
+      "repetition_id": 58,
       "start_time": 986.4253,
       "end_time": 995.1613,
       "midpoint": 990.7933,
@@ -978,7 +968,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 60,
+      "repetition_id": 59,
       "start_time": 1128.9543,
       "end_time": 1132.4806,
       "midpoint": 1130.71745,
@@ -987,7 +977,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 61,
+      "repetition_id": 60,
       "start_time": 1132.4806,
       "end_time": 1135.9408,
       "midpoint": 1134.2107,
@@ -996,7 +986,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 62,
+      "repetition_id": 61,
       "start_time": 1135.9408,
       "end_time": 1139.3859,
       "midpoint": 1137.66335,
@@ -1005,7 +995,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 63,
+      "repetition_id": 62,
       "start_time": 1139.3859,
       "end_time": 1145.4388,
       "midpoint": 1142.41235,
@@ -1014,7 +1004,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 64,
+      "repetition_id": 63,
       "start_time": 1145.4388,
       "end_time": 1149.454,
       "midpoint": 1147.4463999999998,
@@ -1023,7 +1013,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 65,
+      "repetition_id": 64,
       "start_time": 1149.454,
       "end_time": 1153.4066,
       "midpoint": 1151.4303,
@@ -1032,7 +1022,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 66,
+      "repetition_id": 65,
       "start_time": 1153.4066,
       "end_time": 1156.8597,
       "midpoint": 1155.1331500000001,
@@ -1041,7 +1031,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 67,
+      "repetition_id": 66,
       "start_time": 1156.8597,
       "end_time": 1160.14,
       "midpoint": 1158.4998500000002,
@@ -1050,7 +1040,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 68,
+      "repetition_id": 67,
       "start_time": 1160.14,
       "end_time": 1163.9756,
       "midpoint": 1162.0578,
@@ -1059,7 +1049,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 69,
+      "repetition_id": 68,
       "start_time": 1163.9756,
       "end_time": 1169.7539,
       "midpoint": 1166.86475,
@@ -1068,7 +1058,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 70,
+      "repetition_id": 69,
       "start_time": 1227.7864,
       "end_time": 1229.7546,
       "midpoint": 1228.7705,
@@ -1077,7 +1067,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 71,
+      "repetition_id": 70,
       "start_time": 1229.7546,
       "end_time": 1231.56,
       "midpoint": 1230.6572999999999,
@@ -1086,7 +1076,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 72,
+      "repetition_id": 71,
       "start_time": 1231.56,
       "end_time": 1233.4358,
       "midpoint": 1232.4978999999998,
@@ -1095,7 +1085,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 73,
+      "repetition_id": 72,
       "start_time": 1233.4358,
       "end_time": 1235.6246,
       "midpoint": 1234.5302000000001,
@@ -1104,7 +1094,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 74,
+      "repetition_id": 73,
       "start_time": 1235.6246,
       "end_time": 1238.3212,
       "midpoint": 1236.9729000000002,
@@ -1113,7 +1103,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 75,
+      "repetition_id": 74,
       "start_time": 1238.3212,
       "end_time": 1242.4354,
       "midpoint": 1240.3783,
@@ -1122,7 +1112,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 76,
+      "repetition_id": 75,
       "start_time": 1351.3525,
       "end_time": 1353.3065,
       "midpoint": 1352.3294999999998,
@@ -1131,7 +1121,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 77,
+      "repetition_id": 76,
       "start_time": 1353.3065,
       "end_time": 1354.7024,
       "midpoint": 1354.00445,
@@ -1140,7 +1130,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 78,
+      "repetition_id": 77,
       "start_time": 1354.7024,
       "end_time": 1356.2637,
       "midpoint": 1355.4830499999998,
@@ -1149,7 +1139,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 79,
+      "repetition_id": 78,
       "start_time": 1356.2637,
       "end_time": 1358.2161,
       "midpoint": 1357.2399,
@@ -1158,7 +1148,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 80,
+      "repetition_id": 79,
       "start_time": 1358.2161,
       "end_time": 1360.6165,
       "midpoint": 1359.4163,
@@ -1167,7 +1157,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 81,
+      "repetition_id": 80,
       "start_time": 1360.6165,
       "end_time": 1363.0902,
       "midpoint": 1361.85335,
@@ -1176,7 +1166,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 82,
+      "repetition_id": 81,
       "start_time": 1363.0902,
       "end_time": 1365.0507,
       "midpoint": 1364.0704500000002,
@@ -1185,7 +1175,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 83,
+      "repetition_id": 82,
       "start_time": 1413.8281,
       "end_time": 1416.2281,
       "midpoint": 1415.0281,
@@ -1194,7 +1184,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 84,
+      "repetition_id": 83,
       "start_time": 1416.2281,
       "end_time": 1417.9565,
       "midpoint": 1417.0923,
@@ -1203,7 +1193,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 85,
+      "repetition_id": 84,
       "start_time": 1417.9565,
       "end_time": 1420.1036,
       "midpoint": 1419.0300499999998,
@@ -1212,7 +1202,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 86,
+      "repetition_id": 85,
       "start_time": 1420.1036,
       "end_time": 1423.005,
       "midpoint": 1421.5543,
@@ -1221,7 +1211,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 87,
+      "repetition_id": 86,
       "start_time": 1423.005,
       "end_time": 1428.9537,
       "midpoint": 1425.97935,
@@ -1230,7 +1220,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 88,
+      "repetition_id": 87,
       "start_time": 1428.9537,
       "end_time": 1430.6125,
       "midpoint": 1429.7831,
@@ -1239,7 +1229,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 89,
+      "repetition_id": 88,
       "start_time": 1430.6125,
       "end_time": 1432.2932,
       "midpoint": 1431.4528500000001,
@@ -1248,7 +1238,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 90,
+      "repetition_id": 89,
       "start_time": 1432.2932,
       "end_time": 1433.6871,
       "midpoint": 1432.99015,
@@ -1257,7 +1247,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 91,
+      "repetition_id": 90,
       "start_time": 1433.6871,
       "end_time": 1437.5059,
       "midpoint": 1435.5965,
@@ -1266,7 +1256,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 92,
+      "repetition_id": 91,
       "start_time": 1515.8503,
       "end_time": 1517.9727,
       "midpoint": 1516.9115000000002,
@@ -1275,7 +1265,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 93,
+      "repetition_id": 92,
       "start_time": 1517.9727,
       "end_time": 1522.8729,
       "midpoint": 1520.4228,
@@ -1284,7 +1274,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 94,
+      "repetition_id": 93,
       "start_time": 1522.8729,
       "end_time": 1524.9679,
       "midpoint": 1523.9204,
@@ -1293,7 +1283,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 95,
+      "repetition_id": 94,
       "start_time": 1524.9679,
       "end_time": 1527.3229,
       "midpoint": 1526.1453999999999,
@@ -1302,7 +1292,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 96,
+      "repetition_id": 95,
       "start_time": 1527.3229,
       "end_time": 1529.7229,
       "midpoint": 1528.5229,
@@ -1311,7 +1301,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 97,
+      "repetition_id": 96,
       "start_time": 1529.7229,
       "end_time": 1531.8222,
       "midpoint": 1530.7725500000001,
@@ -1320,7 +1310,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 98,
+      "repetition_id": 97,
       "start_time": 1531.8222,
       "end_time": 1534.0731,
       "midpoint": 1532.94765,
@@ -1329,7 +1319,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 99,
+      "repetition_id": 98,
       "start_time": 1534.0731,
       "end_time": 1536.492037978469,
       "midpoint": 1535.2825689892345,
@@ -1338,7 +1328,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 100,
+      "repetition_id": 99,
       "start_time": 1541.0897,
       "end_time": 1542.8846,
       "midpoint": 1541.98715,
@@ -1347,7 +1337,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 101,
+      "repetition_id": 100,
       "start_time": 1542.8846,
       "end_time": 1544.6232,
       "midpoint": 1543.7539000000002,
@@ -1356,7 +1346,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 102,
+      "repetition_id": 101,
       "start_time": 1544.6232,
       "end_time": 1546.3256,
       "midpoint": 1545.4744,
@@ -1365,7 +1355,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 103,
+      "repetition_id": 102,
       "start_time": 1546.3256,
       "end_time": 1549.6375971889954,
       "midpoint": 1547.9815985944977,
@@ -1374,7 +1364,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 104,
+      "repetition_id": 103,
       "start_time": 1714.0098,
       "end_time": 1715.9923,
       "midpoint": 1715.0010499999999,
@@ -1383,7 +1373,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 105,
+      "repetition_id": 104,
       "start_time": 1715.9923,
       "end_time": 1718.2722,
       "midpoint": 1717.13225,
@@ -1392,7 +1382,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 106,
+      "repetition_id": 105,
       "start_time": 1718.2722,
       "end_time": 1720.5295,
       "midpoint": 1719.40085,
@@ -1401,7 +1391,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 107,
+      "repetition_id": 106,
       "start_time": 1720.5295,
       "end_time": 1722.7284,
       "midpoint": 1721.62895,
@@ -1410,7 +1400,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 108,
+      "repetition_id": 107,
       "start_time": 1722.7284,
       "end_time": 1724.7855,
       "midpoint": 1723.75695,
@@ -1419,7 +1409,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 109,
+      "repetition_id": 108,
       "start_time": 1724.7855,
       "end_time": 1728.012298145933,
       "midpoint": 1726.3988990729665,
@@ -1428,7 +1418,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 110,
+      "repetition_id": 109,
       "start_time": 1730.6522,
       "end_time": 1732.7093,
       "midpoint": 1731.68075,
@@ -1437,7 +1427,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 111,
+      "repetition_id": 110,
       "start_time": 1732.7093,
       "end_time": 1734.7273,
       "midpoint": 1733.7183,
@@ -1446,7 +1436,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 112,
+      "repetition_id": 111,
       "start_time": 1734.7273,
       "end_time": 1736.7434,
       "midpoint": 1735.73535,
@@ -1455,7 +1445,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 113,
+      "repetition_id": 112,
       "start_time": 1736.7434,
       "end_time": 1740.0017,
       "midpoint": 1738.37255,
@@ -1464,7 +1454,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 114,
+      "repetition_id": 113,
       "start_time": 1846.8649,
       "end_time": 1849.096,
       "midpoint": 1847.98045,
@@ -1473,7 +1463,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 115,
+      "repetition_id": 114,
       "start_time": 1849.096,
       "end_time": 1851.4741,
       "midpoint": 1850.28505,
@@ -1482,7 +1472,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 116,
+      "repetition_id": 115,
       "start_time": 1851.4741,
       "end_time": 1853.7299,
       "midpoint": 1852.6019999999999,
@@ -1491,7 +1481,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 117,
+      "repetition_id": 116,
       "start_time": 1853.7299,
       "end_time": 1855.8214,
       "midpoint": 1854.77565,
@@ -1500,7 +1490,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 118,
+      "repetition_id": 117,
       "start_time": 1855.8214,
       "end_time": 1858.0969,
       "midpoint": 1856.9591500000001,
@@ -1509,7 +1499,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 119,
+      "repetition_id": 118,
       "start_time": 1858.0969,
       "end_time": 1861.0896381578948,
       "midpoint": 1859.5932690789473,
@@ -1518,7 +1508,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 120,
+      "repetition_id": 119,
       "start_time": 1863.1975,
       "end_time": 1864.8473,
       "midpoint": 1864.0223999999998,
@@ -1527,7 +1517,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 121,
+      "repetition_id": 120,
       "start_time": 1864.8473,
       "end_time": 1866.5135,
       "midpoint": 1865.6804,
@@ -1536,7 +1526,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 122,
+      "repetition_id": 121,
       "start_time": 1866.5135,
       "end_time": 1868.1904,
       "midpoint": 1867.35195,
@@ -1545,7 +1535,7 @@
       "notes": ""
     },
     {
-      "repetition_id": 123,
+      "repetition_id": 122,
       "start_time": 1868.1904,
       "end_time": 1870.8481,
       "midpoint": 1869.5192499999998,
@@ -1555,5 +1545,5 @@
     }
   ],
   "created_at": "2026-11-18T00:10:01+00:00",
-  "updated_at": "2026-11-18T01:09:03+00:00"
+  "updated_at": "2026-11-18T03:16:23+00:00"
 }

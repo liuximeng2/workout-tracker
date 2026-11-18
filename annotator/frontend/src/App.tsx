@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { api, download, exportUrls } from "./api/client";
 import { ActionBar } from "./components/ActionBar";
 import { Checklist, SetsList } from "./components/Checklist";
-import { NameDialog, ShortcutsModal, Toasts, type Toast } from "./components/Overlays";
+import { ShortcutsModal, Toasts, type Toast } from "./components/Overlays";
 import { Player } from "./components/Player";
 import { SessionSidebar } from "./components/SessionSidebar";
 import { SetPanel } from "./components/SetPanel";
@@ -29,13 +29,11 @@ const store = {
 };
 
 const PLACEHOLDER: SessionAnnotation = {
-  schema_version: 1, tool_version: "", session_id: "", annotator_id: "", duration_seconds: 0, fps: 30,
+  schema_version: 1, tool_version: "", session_id: "", duration_seconds: 0, fps: 30,
   annotation_status: "unannotated", notes: "", segments: [], repetitions: [], created_at: null, updated_at: null,
 };
 
 export function App() {
-  const [annotator, setAnnotator] = useState<string | null>(() => store.get("annotator"));
-  const [askName, setAskName] = useState(false);
   const [dataset, setDataset] = useState<DatasetResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -79,10 +77,10 @@ export function App() {
   const undoAction = { label: "Undo", run: undo };
 
   const refreshDataset = useCallback(async () => {
-    const data = await api.dataset(annotator);
+    const data = await api.dataset();
     setDataset(data);
     return data;
-  }, [annotator]);
+  }, []);
 
   const flushSave = useCallback(async () => {
     if (!dirtyRef.current) return;
@@ -119,19 +117,18 @@ export function App() {
   }, [flushSave]);
 
   // ---------------------------------------------------------------- loading
-  const positionKey = (sid: string) => `pos.${annotator}.${sid}`;
+  const positionKey = (sid: string) => `pos.${sid}`;
   const savePosition = useCallback(() => {
     if (annotationRef.current.session_id) store.set(positionKey(annotationRef.current.session_id), String(player.now()));
   }, [player]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadSession = useCallback(
     async (sessionId: string) => {
-      if (!annotator) return;
       savePosition();
       player.pause();
       await flushSave();
       try {
-        const loadedAnnotation = await api.annotation(sessionId, annotator);
+        const loadedAnnotation = await api.annotation(sessionId);
         dirtyRef.current = false;
         dispatchHistory({ type: "hydrate", annotation: loadedAnnotation });
         setCurrentId(sessionId);
@@ -142,12 +139,10 @@ export function App() {
         toast(error instanceof Error ? error.message : "Could not load session", "error");
       }
     },
-    [annotator, flushSave, player, savePosition, toast],
+    [flushSave, player, savePosition, toast],
   );
 
   useEffect(() => {
-    if (!annotator) return;
-    setDataset(null);
     refreshDataset()
       .then((data) => {
         const remembered = store.get("session");
@@ -155,8 +150,8 @@ export function App() {
         if (first) return loadSession(first.session_id);
       })
       .catch((error: Error) => setLoadError(error.message));
-    // Reload only when the annotator changes.
-  }, [annotator]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Load once on startup.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (player.paused) savePosition();
@@ -289,7 +284,7 @@ export function App() {
   };
   const reopen = async () => {
     await flushSave();
-    const saved = await api.reopen(annotation.session_id, annotation.annotator_id);
+    const saved = await api.reopen(annotation.session_id);
     dispatchHistory({ type: "hydrate", annotation: saved });
     void refreshDataset();
   };
@@ -328,25 +323,10 @@ export function App() {
       redo: () => dispatch({ type: "redo" }),
       help: () => setShowHelp((v) => !v),
     },
-    loaded && !askName && !showHelp,
+    loaded && !showHelp,
   );
 
   // ---------------------------------------------------------------- render
-  if (!annotator || askName) {
-    return (
-      <NameDialog
-        initial={annotator ?? ""}
-        known={dataset?.annotators ?? []}
-        onCancel={annotator ? () => setAskName(false) : undefined}
-        onSubmit={async (name) => {
-          await flushSave();
-          store.set("annotator", name);
-          setAskName(false);
-          setAnnotator(name);
-        }}
-      />
-    );
-  }
   if (loadError) {
     return (
       <div className="boot-message">
@@ -378,10 +358,10 @@ export function App() {
           <button type="button" onClick={undo} disabled={!history.past.length} title="Undo (⌘Z)">↶ Undo</button>
           <button type="button" onClick={() => dispatch({ type: "redo" })} disabled={!history.future.length} title="Redo (⇧⌘Z)">↷ Redo</button>
           <span className="divider" />
-          <button type="button" disabled={!loaded} onClick={() => void flushSave().then(() => download(exportUrls.workoutLog(annotation.session_id, annotator)))} title="The PROJECT.md §5.2 workout log for this session">
+          <button type="button" disabled={!loaded} onClick={() => void flushSave().then(() => download(exportUrls.workoutLog(annotation.session_id)))} title="The PROJECT.md §5.2 workout log for this session">
             Export log
           </button>
-          <button type="button" onClick={() => void flushSave().then(() => download(exportUrls.setsCsv(annotator)))} title="All your sets, all sessions">
+          <button type="button" onClick={() => void flushSave().then(() => download(exportUrls.setsCsv()))} title="All sets, all sessions">
             Export CSV
           </button>
           <span className="divider" />
@@ -393,9 +373,7 @@ export function App() {
         <SessionSidebar
           sessions={dataset.sessions}
           currentId={currentId}
-          annotator={annotator}
           onSelect={(id) => void loadSession(id)}
-          onChangeAnnotator={() => setAskName(true)}
         />
 
         <main className="center-pane">
@@ -413,7 +391,7 @@ export function App() {
                 mediaError={!session.media_available ? "Video not found. Run: python3 data/scripts/make_proxies.py" : mediaError}
                 onMediaError={() => setMediaError("The video failed to load. Check that data/proxies/ exists and reload.")}
                 onReady={() => {
-                  // Resume where this annotator left off in this session.
+                  // Resume where this browser left off in this session.
                   const saved = Number(store.get(positionKey(annotation.session_id)));
                   if (saved > 0 && saved < duration) player.seek(saved);
                 }}

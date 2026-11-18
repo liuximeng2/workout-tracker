@@ -2,7 +2,6 @@
   "schema_version": 1,
   "tool_version": "0.2.0",
   "session_id": "session_01",
-  "annotator_id": "simon",
   "duration_seconds": 2078.738,
   "fps": 30.0,
   "annotation_status": "complete",

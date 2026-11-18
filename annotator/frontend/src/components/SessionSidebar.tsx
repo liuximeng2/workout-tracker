@@ -6,23 +6,13 @@ const STATUS = { unannotated: "Not started", in_progress: "In progress", complet
 type Props = {
   sessions: SessionSummary[];
   currentId: string | null;
-  annotator: string;
   onSelect: (id: string) => void;
-  onChangeAnnotator: () => void;
 };
 
-export function SessionSidebar({ sessions, currentId, annotator, onSelect, onChangeAnnotator }: Props) {
+export function SessionSidebar({ sessions, currentId, onSelect }: Props) {
   const done = sessions.filter((s) => s.annotation_status === "complete").length;
   return (
     <aside className="sidebar left-sidebar">
-      <div className="annotator-card">
-        <span className="muted small">Annotating as</span>
-        <div className="annotator-row">
-          <strong>{annotator}</strong>
-          <button type="button" className="link-btn" onClick={onChangeAnnotator}>change</button>
-        </div>
-      </div>
-
       <div className="section-head">
         <h2>Sessions</h2>
         <span className="muted small">{done} / {sessions.length} complete</span>

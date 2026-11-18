@@ -71,7 +71,6 @@ class SessionAnnotation(BaseModel):
     schema_version: int = 1
     tool_version: str = ""
     session_id: str
-    annotator_id: str
     duration_seconds: float = 0.0
     fps: float = 30.0
     annotation_status: AnnotationStatus = "unannotated"
@@ -104,8 +103,6 @@ class SessionSummary(BaseModel):
 
 class DatasetResponse(BaseModel):
     dataset_name: str
-    annotator_id: str | None
-    annotators: list[str]
     sessions: list[SessionSummary]
     exercise_types: list[ExerciseType]
 

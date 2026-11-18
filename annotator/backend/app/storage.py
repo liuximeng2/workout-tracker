@@ -32,9 +32,6 @@ SEED_EXERCISES = [
     "Plank", "Crunch", "Cable Crunch", "Hanging Leg Raise",
 ]
 
-FILE_RE = re.compile(r"^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.json$")
-
-
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -59,12 +56,11 @@ def default_taxonomy() -> Taxonomy:
     )
 
 
-def empty_annotation(session_id: str, annotator_id: str, duration: float, fps: float) -> SessionAnnotation:
+def empty_annotation(session_id: str, duration: float, fps: float) -> SessionAnnotation:
     now = _now()
     return SessionAnnotation(
         tool_version=TOOL_VERSION,
         session_id=session_id,
-        annotator_id=annotator_id,
         duration_seconds=duration,
         fps=fps,
         segments=[Segment(segment_id=1, label="rest", start_time=0.0, end_time=duration)],
@@ -115,7 +111,7 @@ def finalize_annotation(annotation: SessionAnnotation) -> SessionAnnotation:
 
 
 class JsonFileStore:
-    """One JSON file per (session, annotator) in data/annotations/. Swap for a database later."""
+    """One JSON file per session in data/annotations/. Swap for a database later."""
 
     def __init__(self) -> None:
         ensure_data_dirs()
@@ -145,25 +141,21 @@ class JsonFileStore:
         return created
 
     # ---- annotations ----
-    def path(self, session_id: str, annotator_id: str) -> Path:
-        if not (NAME_RE.match(session_id) and NAME_RE.match(annotator_id)):
-            raise ValueError("bad session id or annotator name")
-        return ANNOTATIONS_DIR / f"{session_id}.{annotator_id}.json"
+    def path(self, session_id: str) -> Path:
+        if not NAME_RE.match(session_id):
+            raise ValueError("bad session id")
+        return ANNOTATIONS_DIR / f"{session_id}.json"
 
-    def load(self, session_id: str, annotator_id: str) -> SessionAnnotation | None:
-        path = self.path(session_id, annotator_id)
+    def load(self, session_id: str) -> SessionAnnotation | None:
+        path = self.path(session_id)
         if not path.exists():
             return None
         return SessionAnnotation.model_validate_json(path.read_text(encoding="utf-8"))
 
     def save(self, annotation: SessionAnnotation) -> SessionAnnotation:
         annotation = finalize_annotation(annotation)
-        _atomic_write(self.path(annotation.session_id, annotation.annotator_id), annotation.model_dump_json(indent=2))
+        _atomic_write(self.path(annotation.session_id), annotation.model_dump_json(indent=2))
         return annotation
-
-    def annotators(self) -> list[str]:
-        names = {m.group(2) for p in ANNOTATIONS_DIR.glob("*.json") if (m := FILE_RE.match(p.name))}
-        return sorted(names)
 
 
 # ---- exports -------------------------------------------------------------------------------
@@ -215,7 +207,7 @@ def to_workout_log(annotation: SessionAnnotation) -> dict[str, Any]:
     return {
         "schema_version": 1,
         "session_id": annotation.session_id,
-        "source": f"human:{annotation.annotator_id}",
+        "source": "human",
         "annotation_status": annotation.annotation_status,
         "segments": [
             {
@@ -244,14 +236,14 @@ def sets_to_csv(annotations: list[SessionAnnotation]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow([
-        "session_id", "annotator", "set_id", "exercise", "equipment", "weight", "weight_unit",
+        "session_id", "set_id", "exercise", "equipment", "weight", "weight_unit",
         "bar_weight", "per_side", "reps", "reps_not_counted", "start", "end", "duration", "notes",
     ])
     for annotation in annotations:
         for s in to_workout_log(annotation)["sets"]:
             w = s["weight"] or {}
             writer.writerow([
-                annotation.session_id, annotation.annotator_id, s["set_id"], s["exercise"] or "",
+                annotation.session_id, s["set_id"], s["exercise"] or "",
                 s["equipment"] or "", w.get("value", ""), w.get("unit", ""), w.get("bar", ""), w.get("per_side", ""),
                 s["reps"], s["reps_not_counted"],
                 f"{s['start']:.3f}", f"{s['end']:.3f}", f"{s['end'] - s['start']:.3f}", s["notes"],

@@ -22,7 +22,7 @@ python3 data/scripts/make_proxies.py             # one stitched playback video p
 ./annotator/dev.sh            # first run installs dependencies; then open http://127.0.0.1:5180
 ```
 
-Enter your name, pick a session on the left, and follow the "How it works" steps in the sidebar. Every action has an on-screen button, and `?` shows all keyboard shortcuts. The essentials:
+Pick a session on the left, and follow the "How it works" steps in the sidebar. Every action has an on-screen button, and `?` shows all keyboard shortcuts. The essentials:
 
 | Key | Action |
 |---|---|
@@ -32,7 +32,7 @@ Enter your name, pick a session on the left, and follow the "How it works" steps
 | `N` | jump to the next checklist item |
 | `⌘Z` | undo |
 
-Fill in each set's exercise, equipment and weight in lb (**one** dumbbell for dumbbell exercises), or tick *Unknown* if the video really doesn't show it. Work through the checklist until it's empty, then click **Mark session complete**. Everything autosaves to `data/annotations/<session_id>.<your_name>.json`; commit that file when you're done. Read [`data/annotations/guidelines.md`](data/annotations/guidelines.md) before your first session.
+Fill in each set's exercise, equipment and weight in lb (**one** dumbbell for dumbbell exercises), or tick *Unknown* if the video really doesn't show it. Work through the checklist until it's empty, then click **Mark session complete**. Everything autosaves to `data/annotations/<session_id>.json`; commit that file when you're done. Read [`data/annotations/guidelines.md`](data/annotations/guidelines.md) before your first session.
 
 The annotator uses ports 8010 (API) and 5180 (UI), so it can run alongside the fpov-workout annotator (8000 / 5173). Override them with `WT_API_PORT` / `WT_UI_PORT`.
 

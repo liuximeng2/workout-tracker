@@ -48,7 +48,6 @@ export interface SessionAnnotation {
   schema_version: number;
   tool_version: string;
   session_id: string;
-  annotator_id: string;
   duration_seconds: number;
   fps: number;
   annotation_status: AnnotationStatus;
@@ -81,8 +80,6 @@ export interface SessionSummary {
 
 export interface DatasetResponse {
   dataset_name: string;
-  annotator_id: string | null;
-  annotators: string[];
   sessions: SessionSummary[];
   exercise_types: ExerciseType[];
 }

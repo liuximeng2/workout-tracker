@@ -15,8 +15,7 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 const enc = encodeURIComponent;
-const annotationUrl = (sessionId: string, annotator: string) =>
-  `/api/sessions/${enc(sessionId)}/annotations/${enc(annotator)}`;
+const annotationUrl = (sessionId: string) => `/api/sessions/${enc(sessionId)}/annotation`;
 const jsonInit = (method: string, body?: unknown): RequestInit => ({
   method,
   headers: { "Content-Type": "application/json" },
@@ -24,25 +23,24 @@ const jsonInit = (method: string, body?: unknown): RequestInit => ({
 });
 
 export const api = {
-  dataset(annotator: string | null): Promise<DatasetResponse> {
-    const q = annotator ? `?annotator=${enc(annotator)}` : "";
-    return fetch(`/api/dataset${q}`).then((r) => readJson<DatasetResponse>(r));
+  dataset(): Promise<DatasetResponse> {
+    return fetch("/api/dataset").then((r) => readJson<DatasetResponse>(r));
   },
-  annotation(sessionId: string, annotator: string): Promise<SessionAnnotation> {
-    return fetch(annotationUrl(sessionId, annotator)).then((r) => readJson<SessionAnnotation>(r));
+  annotation(sessionId: string): Promise<SessionAnnotation> {
+    return fetch(annotationUrl(sessionId)).then((r) => readJson<SessionAnnotation>(r));
   },
   save(a: SessionAnnotation): Promise<SessionAnnotation> {
-    return fetch(annotationUrl(a.session_id, a.annotator_id), jsonInit("PUT", a)).then((r) =>
+    return fetch(annotationUrl(a.session_id), jsonInit("PUT", a)).then((r) =>
       readJson<SessionAnnotation>(r),
     );
   },
   complete(a: SessionAnnotation): Promise<SessionAnnotation> {
-    return fetch(`${annotationUrl(a.session_id, a.annotator_id)}/complete`, jsonInit("POST", a)).then((r) =>
+    return fetch(`${annotationUrl(a.session_id)}/complete`, jsonInit("POST", a)).then((r) =>
       readJson<SessionAnnotation>(r),
     );
   },
-  reopen(sessionId: string, annotator: string): Promise<SessionAnnotation> {
-    return fetch(`${annotationUrl(sessionId, annotator)}/reopen`, jsonInit("POST")).then((r) =>
+  reopen(sessionId: string): Promise<SessionAnnotation> {
+    return fetch(`${annotationUrl(sessionId)}/reopen`, jsonInit("POST")).then((r) =>
       readJson<SessionAnnotation>(r),
     );
   },
@@ -63,6 +61,6 @@ export function download(url: string) {
 }
 
 export const exportUrls = {
-  workoutLog: (sessionId: string, annotator: string) => `${annotationUrl(sessionId, annotator)}/workout_log.json`,
-  setsCsv: (annotator: string) => `/api/export/sets.csv?annotator=${enc(annotator)}`,
+  workoutLog: (sessionId: string) => `${annotationUrl(sessionId)}/workout_log.json`,
+  setsCsv: () => "/api/export/sets.csv",
 };

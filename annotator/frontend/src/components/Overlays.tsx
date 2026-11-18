@@ -1,40 +1,4 @@
-import { useState } from "react";
 import { SHORTCUTS } from "../hooks/useShortcuts";
-
-const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
-
-export function NameDialog({ initial, known, onSubmit, onCancel }: { initial: string; known: string[]; onSubmit: (name: string) => void; onCancel?: () => void }) {
-  const [name, setName] = useState(initial);
-  const valid = NAME_RE.test(name);
-  return (
-    <div className="modal-backdrop">
-      <form
-        className="modal"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (valid) onSubmit(name);
-        }}
-      >
-        <h2>Who's annotating?</h2>
-        <p className="muted">Your name is stored with your labels, so two people can annotate the same session independently.</p>
-        <input autoFocus value={name} placeholder="e.g. alex" onChange={(e) => setName(e.target.value.trim())} />
-        {!valid && name && <p className="err-text small">Letters, digits, _ or - only.</p>}
-        {known.length > 0 && (
-          <div className="chip-row">
-            <span className="muted small">Existing:</span>
-            {known.map((k) => (
-              <button key={k} type="button" className="chip" onClick={() => setName(k)}>{k}</button>
-            ))}
-          </div>
-        )}
-        <div className="modal-actions">
-          {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
-          <button type="submit" className="primary-btn" disabled={!valid}>Start annotating</button>
-        </div>
-      </form>
-    </div>
-  );
-}
 
 export function ShortcutsModal({ onClose }: { onClose: () => void }) {
   const groups = [...new Set(SHORTCUTS.map((s) => s.group))];
