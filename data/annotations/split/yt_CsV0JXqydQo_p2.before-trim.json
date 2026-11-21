@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.3.0",
+  "session_id": "yt_CsV0JXqydQo_p2",
+  "duration_seconds": 1665.047,
+  "fps": 30.0,
+  "annotation_status": "in_progress",
+  "notes": "",
+  "segments": [
+    {
+      "segment_id": 1,
+      "label": "rest",
+      "start_time": 0.0,
+      "end_time": 1.212,
+      "notes": "",
+      "set": null
+    },
+    {
+      "segment_id": 2,
+      "label": "setup",
+      "start_time": 1.212,
+      "end_time": 73.126,
+      "notes": "loading 25 kg plates to incline bench ",
+      "set": null
+    },
+    {
+      "segment_id": 3,
+      "label": "rest",
+      "start_time": 73.126,
+      "end_time": 1665.047,
+      "notes": "",
+      "set": null
+    }
+  ],
+  "repetitions": [],
+  "created_at": "2026-11-21T00:51:10+00:00",
+  "updated_at": "2026-11-21T21:16:25+00:00"
+}

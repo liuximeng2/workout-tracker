@@ -240,6 +240,21 @@
       "id": 48,
       "name": "chest_butterfly",
       "display_name": "Chest Butterfly"
+    },
+    {
+      "id": 49,
+      "name": "running",
+      "display_name": "Running"
+    },
+    {
+      "id": 50,
+      "name": "close_grip_bench_press",
+      "display_name": "Close Grip Bench Press"
+    },
+    {
+      "id": 51,
+      "name": "decline_bench_press",
+      "display_name": "Decline Bench Press"
     }
   ]
 }

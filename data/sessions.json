@@ -192,5 +192,65 @@
         "session_offset_s": 1698.653
       }
     ]
+  },
+  {
+    "session_id": "yt_CsV0JXqydQo_p1",
+    "source": "youtube",
+    "youtube": {
+      "url": "https://www.youtube.com/watch?v=CsV0JXqydQo",
+      "title": "Ultimate Chest Day Workout with GoPro | Intense Gym POV",
+      "channel": "POV Personal Trainer",
+      "upload_date": "20240609"
+    },
+    "start_utc": "2024-06-09T00:00:00+00:00",
+    "duration_s": 1501.0,
+    "clips": [
+      {
+        "file": "CsV0JXqydQo.mp4",
+        "path": "raw_youtube/CsV0JXqydQo.mp4",
+        "duration_s": 1501.0,
+        "fps": 60.0,
+        "width": 1920,
+        "height": 1080,
+        "recorded_at": null,
+        "session_offset_s": 0.0,
+        "start_s": 725.67
+      }
+    ],
+    "split_from": {
+      "session_id": "yt_CsV0JXqydQo",
+      "start_s": 725.67,
+      "end_s": 2226.67
+    }
+  },
+  {
+    "session_id": "yt_CsV0JXqydQo_p2",
+    "source": "youtube",
+    "youtube": {
+      "url": "https://www.youtube.com/watch?v=CsV0JXqydQo",
+      "title": "Ultimate Chest Day Workout with GoPro | Intense Gym POV",
+      "channel": "POV Personal Trainer",
+      "upload_date": "20240609"
+    },
+    "start_utc": "2024-06-09T00:00:00+00:00",
+    "duration_s": 1151.047,
+    "clips": [
+      {
+        "file": "CsV0JXqydQo.mp4",
+        "path": "raw_youtube/CsV0JXqydQo.mp4",
+        "duration_s": 1151.047,
+        "fps": 60.0,
+        "width": 1920,
+        "height": 1080,
+        "recorded_at": null,
+        "session_offset_s": 0.0,
+        "start_s": 2740.67
+      }
+    ],
+    "split_from": {
+      "session_id": "yt_CsV0JXqydQo",
+      "start_s": 2740.67,
+      "end_s": 3891.717
+    }
   }
 ]

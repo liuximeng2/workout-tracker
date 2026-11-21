@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.3.0",
+  "session_id": "yt_CsV0JXqydQo_p2",
+  "duration_seconds": 1151.047,
+  "fps": 30.0,
+  "annotation_status": "unannotated",
+  "notes": "",
+  "segments": [
+    {
+      "segment_id": 1,
+      "label": "rest",
+      "start_time": 0.0,
+      "end_time": 1151.047,
+      "notes": "",
+      "set": null
+    }
+  ],
+  "repetitions": [],
+  "created_at": "2026-11-21T00:51:10+00:00",
+  "updated_at": "2026-11-21T21:16:25+00:00"
+}
