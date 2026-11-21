@@ -221,6 +221,7 @@ __marimo__/
 
 # Workout tracker: large video files stay out of git (share them via a drive)
 data/raw_recorded_data/
+data/raw_youtube/
 data/proxies/
 data/cache/
 data/annotations/*.tmp

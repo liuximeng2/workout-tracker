@@ -16,6 +16,17 @@ python3 data/scripts/build_session_manifest.py   # group clips into sessions -> 
 python3 data/scripts/make_proxies.py             # one stitched playback video per session -> data/proxies/ (~5 min, ~1 GB)
 ```
 
+### YouTube videos
+
+To annotate a YouTube workout video, add it as a session (needs `yt-dlp`: `brew install yt-dlp`):
+
+```bash
+python3 data/scripts/add_youtube.py "https://www.youtube.com/watch?v=CsV0JXqydQo"   # -> data/raw_youtube/, session yt_<id> in data/sessions.json
+python3 data/scripts/make_proxies.py
+```
+
+The session entry records the URL, so anyone can download the same video again with the same command.
+
 ## Annotating a session
 
 ```bash
@@ -41,10 +52,11 @@ The annotator uses ports 8010 (API) and 5180 (UI), so it can run alongside the f
 ```
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
 data/
-  scripts/                     build_session_manifest.py, make_proxies.py
+  scripts/                     build_session_manifest.py, add_youtube.py, make_proxies.py
   sessions.json                clip -> session mapping
   annotations/                 human ground truth + exercise_types.json + guidelines.md
   raw_recorded_data/           raw clips (not in git)
+  raw_youtube/                 downloaded YouTube videos (not in git)
   proxies/                     stitched playback videos (not in git)
 annotator/
   dev.sh                       starts backend + frontend

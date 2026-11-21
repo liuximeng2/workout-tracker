@@ -2,7 +2,7 @@
 
 The raw clips are HEVC at up to 120 fps and ~2K, which browsers play and scrub
 poorly. For each session in data/sessions.json this concatenates the clips in
-order into a single H.264, 720x960, 30 fps, silent MP4 with a keyframe every
+order into a single H.264, 720x960 (960x720 for landscape sources), 30 fps, silent MP4 with a keyframe every
 0.5 s, so seeking is fast.
 
 Time t in the proxy == time t on the stitched session timeline. Frames are
@@ -35,13 +35,16 @@ def main() -> None:
             print(f"skip {out} (exists; use --force to rebuild)")
             continue
 
+        first = session["clips"][0]
+        w, h = (W, H) if first["height"] >= first["width"] else (H, W)
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-y"]
         for clip in session["clips"]:
-            cmd += ["-i", str(raw_dir / clip["file"])]
+            # YouTube clips carry their own path (relative to data/); glasses clips live in raw_dir.
+            cmd += ["-i", str(DATA_DIR / clip["path"] if "path" in clip else raw_dir / clip["file"])]
         n = len(session["clips"])
         chains = [
-            f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=decrease,"
-            f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1,settb=AVTB[v{i}]"
+            f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
+            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,settb=AVTB[v{i}]"
             for i in range(n)
         ]
         concat = "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,fps={FPS}[out]"

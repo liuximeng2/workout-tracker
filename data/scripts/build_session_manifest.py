@@ -10,7 +10,7 @@ Within a session the clips are stitched back to back: the gaps between clips
 were idle time the user chose not to record, so they are dropped. A clip's
 offset on the session timeline is the sum of the durations before it.
 
-Output: data/sessions.json
+Output: data/sessions.json. Sessions added by add_youtube.py ("source": "youtube") are kept.
 
 Usage: python data/scripts/build_session_manifest.py [raw_dir] [out_path]
 """
@@ -85,6 +85,8 @@ def main() -> None:
             "clips": clips_out,
         })
 
+    if out_path.exists():
+        manifest += [s for s in json.loads(out_path.read_text()) if s.get("source") == "youtube"]
     out_path.write_text(json.dumps(manifest, indent=2))
     for s in manifest:
         print(f"{s['session_id']}: {len(s['clips'])} clips, start {s['start_utc']}, "
