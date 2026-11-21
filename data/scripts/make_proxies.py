@@ -40,7 +40,10 @@ def main() -> None:
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-y"]
         for clip in session["clips"]:
             # YouTube clips carry their own path (relative to data/); glasses clips live in raw_dir.
-            cmd += ["-i", str(DATA_DIR / clip["path"] if "path" in clip else raw_dir / clip["file"])]
+            src = DATA_DIR / clip["path"] if "path" in clip else raw_dir / clip["file"]
+            if "start_s" in clip:  # a chunk of a longer source (split_session.py); input seeking is frame-accurate when re-encoding
+                cmd += ["-ss", str(clip["start_s"]), "-t", str(clip["duration_s"])]
+            cmd += ["-i", str(src)]
         n = len(session["clips"])
         chains = [
             f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"

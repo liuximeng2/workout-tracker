@@ -57,6 +57,9 @@ def main() -> None:
     for url in urls:
         meta = info(url)
         vid = meta["id"]
+        if any((s.get("split_from") or {}).get("session_id") == f"yt_{vid}" for s in manifest):
+            print(f"skip {vid}: already split into chunks (split_session.py)")
+            continue
         out = RAW_DIR / f"{vid}.mp4"
         if not out.exists():
             print(f"downloading {vid}: {meta['title']} ({meta['duration'] / 60:.0f} min) ...")
