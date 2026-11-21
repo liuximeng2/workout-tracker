@@ -225,3 +225,6 @@ data/raw_youtube/
 data/proxies/
 data/cache/
 data/annotations/*.tmp
+
+# macOS
+.DS_Store
