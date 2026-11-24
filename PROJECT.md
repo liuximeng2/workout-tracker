@@ -28,7 +28,7 @@ Given **only the video frames** of a session (no audio), the agent outputs:
    - Exercise type (e.g. *dumbbell bench press*, *lat pulldown*), or **unknown**
    - Equipment (dumbbell, barbell, cable, machine, bodyweight, …)
    - Weight in lb (for dumbbells: one dumbbell), or **unknown**
-   - Rep count (full reps only)
+   - Rep count (full reps only), or **unknown**
    - Set number within that exercise
 3. **Derived session statistics.** Rest between sets and between exercises, total working time, total volume (sets × reps × weight), session duration.
 
@@ -131,8 +131,8 @@ Notes:
 - **Ground-truth weight means "visible".** Annotators enter a weight only when the video lets you work it out (in the set, its setup, or carried over from an earlier set with no change since), and leave it `null` otherwise. So `weight: null` in the ground truth means the correct answer is to abstain.
 - **Reps count full reps only.** Partial and failed reps are recorded (`reps_not_counted`) but not counted. One-arm / one-leg exercises count as 1: a left + right pair is one rep, and both sides together are one set.
 - Exercise names come from a vocabulary of the **major gym exercises** (`data/annotations/exercise_types.json`). Annotators can add missing ones while annotating.
-- **Abstaining:** `exercise: null` and/or `weight: null` mean "can't tell from the video". This is preferred over a wrong guess, and the scoring in §6.2 rewards it.
-- `reps` is always required for an `exercising` set. There's no abstaining on reps.
+- **Abstaining:** `exercise: null`, `weight: null` and/or `reps: null` mean "can't tell from the video". This is preferred over a wrong guess, and the scoring in §6.2 rewards it.
+- **Reps can be unknown too.** When the video doesn't show the reps well enough to count them (e.g. the camera points away), the annotator ticks Unknown and the set has `reps: null`. Like exercise and weight, `reps: null` in the ground truth means the correct answer is to abstain.
 
 ## 6. Ground truth and the human annotation tool
 
@@ -148,7 +148,7 @@ Notes:
 
 - Mark segment boundaries at the current playhead with keyboard shortcuts (e.g. `E` = exercising, `S` = setup, `R` = rest). The timeline must stay gap-free.
 - Drag boundaries to adjust them, and split or merge segments.
-- For each `exercising` segment, a set form: exercise (from the vocabulary, searchable, with "add new"), equipment, weight in lb or "unknown", reps, and an optional note.
+- For each `exercising` segment, a set form: exercise (from the vocabulary, searchable, with "add new"), equipment, weight in lb or "unknown", reps or "unknown", and an optional note.
 - Mark each rep's **start and end** with `A` / `D` while the video plays, as in the team's existing rep annotator, and mark it Full, Partial or Failed. The rep count is the number of Full reps, and rep timing can be scored later.
 - A free-text note on any segment (e.g. "washroom", "phone"), so `rest` can be split into sub-labels later.
 
@@ -156,7 +156,7 @@ Notes:
 
 - Export JSON in **exactly the §5.2 schema**, so a ground-truth file and an agent's prediction can be scored by the same script.
 - Autosave and resume. Record the tool version in the file. There is one shared annotation per session.
-- Validation before export: no gaps or overlaps, every `exercising` segment has a set entry, and reps > 0.
+- Validation before export: no gaps or overlaps, every `exercising` segment has a set entry, and reps > 0 unless reps are ticked Unknown.
 
 **Process**
 
@@ -313,6 +313,7 @@ Principles:
 - ✅ Audio is dropped.
 - ✅ We'll build our own human annotation tool, and it exports the same schema as the agent.
 - ✅ Exercise vocabulary: the major gym exercises for now; annotators can add more while annotating.
+- ✅ Reps can be marked Unknown when the video doesn't let you count them; the set then has `reps: null`.
 - ✅ Only full reps count; partial and failed reps don't. One-arm / one-leg exercises count as 1 (a left + right pair is one rep).
 - ✅ Streaming: a chunk is ideally one block (exercising / setup / rest segment), and the agent keeps the past 2 blocks. Open to exploration.
 - ✅ Metrics: start with very simple ones (§6.2). Decide on the full set, including the wrong-answer penalty, later.

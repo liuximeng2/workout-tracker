@@ -57,8 +57,11 @@ def validate_annotation(annotation: SessionAnnotation) -> ValidationResult:
         if not info.equipment:
             add("warning", "set_missing_equipment", f"{name}: equipment not chosen.", at)
         reps = [r for r in annotation.repetitions if seg.start_time <= r.midpoint < seg.end_time]
-        if not any(r.quality == "good" for r in reps):
-            add("error", "set_no_reps", f"{name}: no full reps marked (A at each rep start, D at the end).", at)
+        if info.reps_unknown:
+            if reps:
+                add("warning", "reps_unknown_but_marked", f"{name}: reps are ticked Unknown but some are marked.", at)
+        elif not any(r.quality == "good" for r in reps):
+            add("error", "set_no_reps", f"{name}: no full reps marked (A at each rep start, D at the end), or tick Unknown.", at)
         if seg.end_time - seg.start_time < 2.0:
             add("warning", "short_set", f"{name}: shorter than 2 s. Is that right?", at)
 

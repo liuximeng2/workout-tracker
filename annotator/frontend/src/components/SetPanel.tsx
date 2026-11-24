@@ -80,7 +80,7 @@ function SetForm(p: Props & { info: SetInfo }) {
   const weightDone = info.weight_unknown || ((info.weight ?? 0) > 0 && (!barLoaded || (info.bar_weight ?? 0) > 0));
   const counted = countReps(reps);
   const notCounted = reps.length - counted;
-  const repsDone = counted > 0;
+  const repsDone = !!info.reps_unknown || counted > 0;
   const weightHint =
     info.equipment === "dumbbell" || info.equipment === "kettlebell"
       ? "Weight of ONE dumbbell (assume both are the same)."
@@ -154,8 +154,12 @@ function SetForm(p: Props & { info: SetInfo }) {
         <p className="muted small">{weightHint}</p>
       </Step>
 
-      <Step done={repsDone} title={`Reps: ${counted}${notCounted ? ` (+${notCounted} not counted)` : ""}`}>
-        <RepTable {...p} />
+      <Step done={repsDone} title={info.reps_unknown ? "Reps: unknown" : `Reps: ${counted}${notCounted ? ` (+${notCounted} not counted)` : ""}`}>
+        <div className="row">
+          <Unknown checked={!!info.reps_unknown} onChange={(v) => p.onPatchSet({ reps_unknown: v })} />
+          {info.reps_unknown && <span className="muted small">The video doesn't show the reps well enough to count them.</span>}
+        </div>
+        {!info.reps_unknown && <RepTable {...p} />}
       </Step>
 
       <label className="field">

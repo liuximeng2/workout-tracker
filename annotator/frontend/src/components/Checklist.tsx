@@ -80,8 +80,8 @@ export function SetsList({ sets, exerciseTypes, currentSegmentId, onJump }: Sets
               ? "Unknown exercise"
               : exerciseTypes.find((t) => t.id === info?.exercise_type_id)?.display_name ?? null;
             const weight = info?.weight_unknown ? "? wt" : info?.weight ? `${info.weight} ${info.weight_unit}` : null;
-            const reps = countReps(s.reps);
-            const complete = !!name && !!weight && reps > 0;
+            const reps = info?.reps_unknown ? "?" : countReps(s.reps);
+            const complete = !!name && !!weight && (reps === "?" || reps > 0);
             return (
               <li key={s.segment.segment_id}>
                 <button

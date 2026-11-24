@@ -11,7 +11,7 @@ type Props = {
   clips: ClipInfo[];
   segment: Segment | null;
   setNumber: number | null;
-  setReps: number;
+  setReps: number | null; // null = reps unknown
   pendingRepStart: number | null;
   mediaError: string | null;
   onMediaError: () => void;
@@ -49,7 +49,7 @@ export function Player({ src, player, duration, clips, segment, setNumber, setRe
             <span className={`label-pill seg-${segment.label}`}>{LABEL_META[segment.label].name}</span>
             {setNumber != null && (
               <span className="overlay-chip">
-                Set {setNumber} · {setReps} rep{setReps === 1 ? "" : "s"}
+                Set {setNumber} · {setReps == null ? "? reps" : `${setReps} rep${setReps === 1 ? "" : "s"}`}
               </span>
             )}
           </div>

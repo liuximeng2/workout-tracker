@@ -22,6 +22,8 @@ export interface SetInfo {
   weight_unknown: boolean;
   // Bar-loaded equipment only: the empty bar's weight. Barbell sets are scored on plates per side.
   bar_weight?: number | null;
+  // The video doesn't show the reps well enough to count them (e.g. camera pointed away).
+  reps_unknown?: boolean;
   notes: string;
 }
 

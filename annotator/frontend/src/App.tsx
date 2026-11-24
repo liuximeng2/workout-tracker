@@ -386,7 +386,7 @@ export function App() {
                 clips={session.clips}
                 segment={segment}
                 setNumber={currentSet?.setNumber ?? null}
-                setReps={currentSet ? countReps(currentSet.reps) : 0}
+                setReps={!currentSet ? 0 : currentSet.segment.set?.reps_unknown ? null : countReps(currentSet.reps)}
                 pendingRepStart={pendingRepStart}
                 mediaError={!session.media_available ? "Video not found. Run: python3 data/scripts/make_proxies.py" : mediaError}
                 onMediaError={() => setMediaError("The video failed to load. Check that data/proxies/ exists and reload.")}

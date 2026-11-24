@@ -209,7 +209,7 @@ export function Timeline(props: Props) {
               if (x(end) < scrollLeft - 50 || x(start) > scrollLeft + width + 50) return null;
               const set = setNumberById.get(seg.segment_id);
               const text = set
-                ? `Set ${set.setNumber} · ${props.exerciseName(seg)} · ${countReps(set.reps)} reps`
+                ? `Set ${set.setNumber} · ${props.exerciseName(seg)} · ${seg.set?.reps_unknown ? "?" : countReps(set.reps)} reps`
                 : LABEL_META[seg.label].name;
               return (
                 <div

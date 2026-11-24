@@ -41,6 +41,8 @@ class SetInfo(BaseModel):
     # usually can't be read from the video, so barbell sets are scored on the plates per side,
     # (weight - bar_weight) / 2, which can.
     bar_weight: float | None = None
+    # The video doesn't show the reps well enough to count them (e.g. camera pointed away).
+    reps_unknown: bool = False
     notes: str = ""
 
 

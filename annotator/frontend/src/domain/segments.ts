@@ -21,6 +21,7 @@ export function emptySet(): SetInfo {
     weight_unit: "lb",
     weight_unknown: false,
     bar_weight: null,
+    reps_unknown: false,
     notes: "",
   };
 }

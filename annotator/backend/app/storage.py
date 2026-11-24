@@ -189,7 +189,7 @@ def to_workout_log(annotation: SessionAnnotation) -> dict[str, Any]:
             "exercise_type_id": None if exercise is None else info.exercise_type_id,
             "equipment": (info.equipment or None) if info else None,
             "weight": weight,
-            "reps": len(counted),  # full reps only
+            "reps": None if (info and info.reps_unknown) else len(counted),  # full reps only; None = can't tell
             "reps_not_counted": len(reps) - len(counted),  # partial / failed
             "repetitions": [
                 {"start": r.start_time, "end": r.end_time, "quality": r.quality, "counted": r.quality == "good"}
@@ -227,7 +227,7 @@ def to_workout_log(annotation: SessionAnnotation) -> dict[str, Any]:
             "total_rest_s": total("rest"),
             "exercises": list(dict.fromkeys(s["exercise"] for s in sets_out if s["exercise"])),
             "total_sets": len(sets_out),
-            "total_reps": sum(s["reps"] for s in sets_out),
+            "total_reps": sum(s["reps"] or 0 for s in sets_out),
         },
     }
 

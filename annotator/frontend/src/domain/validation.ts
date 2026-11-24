@@ -47,7 +47,11 @@ export function validateAnnotation(a: SessionAnnotation, pendingRepStart: number
     }
     if (!info.equipment) add("warning", "set_missing_equipment", `${name}: equipment not chosen.`, at);
     const reps = a.repetitions.filter((r) => r.midpoint >= seg.start_time && r.midpoint < seg.end_time);
-    if (!reps.some((r) => r.quality === "good")) add("error", "set_no_reps", `${name}: no full reps marked yet (A at each rep start, D at the end).`, at);
+    if (info.reps_unknown) {
+      if (reps.length) add("warning", "reps_unknown_but_marked", `${name}: reps are ticked Unknown but some are marked.`, at);
+    } else if (!reps.some((r) => r.quality === "good")) {
+      add("error", "set_no_reps", `${name}: no full reps marked yet (A at each rep start, D at the end), or tick Unknown.`, at);
+    }
     if (seg.end_time - seg.start_time < 2) add("warning", "short_set", `${name}: shorter than 2 s. Is that right?`, at);
   });
 
