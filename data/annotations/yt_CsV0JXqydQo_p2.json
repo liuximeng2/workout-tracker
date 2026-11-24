@@ -25,11 +25,12 @@
         "exercise_type": "chest_press_machine",
         "exercise_type_id": 7,
         "exercise_unknown": false,
-        "equipment": "",
+        "equipment": "machine",
         "weight": 90.0,
         "weight_unit": "lb",
         "weight_unknown": false,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -67,11 +68,12 @@
         "exercise_type": "chest_press_machine",
         "exercise_type_id": 7,
         "exercise_unknown": false,
-        "equipment": "",
+        "equipment": "machine",
         "weight": 180.0,
         "weight_unit": "lb",
         "weight_unknown": false,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -98,6 +100,7 @@
         "weight_unit": "lb",
         "weight_unknown": false,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -124,6 +127,7 @@
         "weight_unit": "lb",
         "weight_unknown": false,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -150,6 +154,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -176,6 +181,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -202,6 +208,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -223,11 +230,12 @@
         "exercise_type": "chest_butterfly",
         "exercise_type_id": 48,
         "exercise_unknown": false,
-        "equipment": "",
+        "equipment": "machine",
         "weight": 180.0,
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -254,6 +262,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -280,6 +289,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -306,6 +316,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -332,6 +343,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -358,6 +370,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -384,6 +397,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -410,6 +424,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -436,6 +451,7 @@
         "weight_unit": "lb",
         "weight_unknown": true,
         "bar_weight": null,
+        "reps_unknown": false,
         "notes": ""
       }
     },
@@ -1576,5 +1592,5 @@
     }
   ],
   "created_at": "2026-11-21T00:51:10+00:00",
-  "updated_at": "2026-11-21T21:43:40+00:00"
+  "updated_at": "2026-11-24T19:01:45+00:00"
 }
