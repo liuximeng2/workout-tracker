@@ -111,3 +111,16 @@ Notes from building it:
 - **Source resolution varies per clip** (Ray-Ban 1376×1840 to 1440×1920); `zoom` maps time to the right clip via `data/sessions.json`.
 - **Decoding cost** (on demand, M-series Mac): one frame ≈ 0.04 s, a 16-frame sheet ≈ 0.2 s, a 36-frame sheet ≈ 0.4 s, a zoom from the original video ≈ 0.1 s, all small next to a 5–10 s model call.
 - **Labels are in seconds** ("183.4s"), the unit every tool takes, so the agent never converts m:ss.
+
+**M2 done (ENV_VERSION 0.1.0).** `agents/env/llm_policy.py` (loop), `agents/env/memory.py` (image memory), `agents/prompts/system_v1.md`, `agents/env/compat_check.py`; `tests/test_llm_policy.py` (fake model: tool execution, images, memory, idle stop, hard stop).
+
+Compatibility check (2026-11-24, `yt_aawbyS0vPhI_p1`, 500 s, 11 sets; budget 12 calls / $0.50 / 300 s; prompt v1, reasoning_effort low):
+
+| Model | Stop | Calls | Cost | Wall | Sets found | Label acc. | Set F1 | Notes |
+|---|---|---|---|---|---|---|---|---|
+| Kimi K3 (Fireworks) | finished | 11 | price unknown | 67 s | 3 | 42 % | 29 % | spent most calls viewing, logged little |
+| Kimi K3.1 Pro (Sail) | finished | 7 | $0.10 | 48 s | 7 | 59 % | 78 % | good timing; all three cable exercises called tricep_pushdown |
+| Ember-1 (Fireworks) | finished | 9 | $0.29 | 45 s | 5 | 44 % | 25 % | |
+| DeepSeek V4.1 Flash ultrafast (Fireworks) | finished | 12 | price unknown | 39 s | 4 | 44 % | 40 % | |
+
+All four handle native tool calls with images returned in a user message, parallel tool calls, and the image-memory stubs; no tool or API errors. Quality is an agent/prompt question (M5), not a harness one.

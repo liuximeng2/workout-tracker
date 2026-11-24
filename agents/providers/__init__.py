@@ -103,6 +103,10 @@ class ChatResult:
     cost_usd: float | None
     finish_reason: str | None
     raw_usage: dict[str, Any] = field(default_factory=dict)
+    cached_tokens: int | None = None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)  # [{"id", "name", "arguments" (JSON string)}]
+    reasoning: str | None = None           # reasoning text, if the provider returns it
+    message: dict[str, Any] = field(default_factory=dict)  # assistant message to append to the conversation
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -117,9 +121,35 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
     reasoning = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
     pr = price(provider, model, kwargs.get("service_tier") or "asap")
     choice = resp.choices[0]
+    msg = choice.message
+    extra = msg.model_extra or {}
+    reasoning_text = extra.get("reasoning_content") or extra.get("reasoning")
+    calls = [{"id": tc.id, "name": tc.function.name, "arguments": tc.function.arguments or "{}"}
+             for tc in (msg.tool_calls or [])]
+    message: dict[str, Any] = {"role": "assistant", "content": msg.content or ""}
+    if calls:
+        message["tool_calls"] = [{"id": c["id"], "type": "function",
+                                  "function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls]
+    if isinstance(reasoning_text, str) and reasoning_text:
+        message["reasoning_content"] = reasoning_text  # some reasoning models need it back on the next turn
+    cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens")
+    if pr is None:
+        cost = None
+    else:
+        cached_price = _cached_price(provider, model, kwargs.get("service_tier") or "asap")
+        billed_cached = cached or 0 if cached_price is not None else 0
+        cost = ((inp - billed_cached) * pr[0] + billed_cached * (cached_price or 0) + out * pr[1]) / 1e6
     return ChatResult(
-        provider=provider, model=model, text=choice.message.content or "",
+        provider=provider, model=model, text=msg.content or "",
         input_tokens=inp, output_tokens=out, reasoning_tokens=reasoning, latency_s=latency,
-        cost_usd=None if pr is None else (inp * pr[0] + out * pr[1]) / 1e6,
-        finish_reason=choice.finish_reason, raw_usage=u,
+        cost_usd=cost, finish_reason=choice.finish_reason, raw_usage=u, cached_tokens=cached,
+        tool_calls=calls, reasoning=reasoning_text if isinstance(reasoning_text, str) else None, message=message,
     )
+
+
+def _cached_price(provider: str, model: str, tier: str) -> float | None:
+    """USD per 1M cached input tokens (Sail reports it); None = cached tokens billed at the input price."""
+    if provider != "sail":
+        return None
+    p = (models("sail").get(model, {}).get("pricing_usd_per_million_tokens") or {}).get(tier) or {}
+    return p.get("cached_input")
