@@ -252,5 +252,95 @@
       "start_s": 2740.67,
       "end_s": 3891.717
     }
+  },
+  {
+    "session_id": "yt_aawbyS0vPhI_p1",
+    "source": "youtube",
+    "youtube": {
+      "url": "https://www.youtube.com/watch?v=aawbyS0vPhI",
+      "title": "GoPro POV Arms & Shoulders Workout | Intense Gym Session",
+      "channel": "POV Personal Trainer",
+      "upload_date": "20240918"
+    },
+    "start_utc": "2024-09-18T00:00:00+00:00",
+    "duration_s": 500.133,
+    "clips": [
+      {
+        "file": "aawbyS0vPhI.mp4",
+        "path": "raw_youtube/aawbyS0vPhI.mp4",
+        "duration_s": 500.133,
+        "fps": 60.0,
+        "width": 1920,
+        "height": 1080,
+        "recorded_at": null,
+        "session_offset_s": 0.0,
+        "start_s": 0.0
+      }
+    ],
+    "split_from": {
+      "session_id": "yt_aawbyS0vPhI",
+      "start_s": 0.0,
+      "end_s": 500.133
+    }
+  },
+  {
+    "session_id": "yt_aawbyS0vPhI_p2",
+    "source": "youtube",
+    "youtube": {
+      "url": "https://www.youtube.com/watch?v=aawbyS0vPhI",
+      "title": "GoPro POV Arms & Shoulders Workout | Intense Gym Session",
+      "channel": "POV Personal Trainer",
+      "upload_date": "20240918"
+    },
+    "start_utc": "2024-09-18T00:00:00+00:00",
+    "duration_s": 2244.62,
+    "clips": [
+      {
+        "file": "aawbyS0vPhI.mp4",
+        "path": "raw_youtube/aawbyS0vPhI.mp4",
+        "duration_s": 2244.62,
+        "fps": 60.0,
+        "width": 1920,
+        "height": 1080,
+        "recorded_at": null,
+        "session_offset_s": 0.0,
+        "start_s": 500.133
+      }
+    ],
+    "split_from": {
+      "session_id": "yt_aawbyS0vPhI",
+      "start_s": 500.133,
+      "end_s": 2744.753
+    }
+  },
+  {
+    "session_id": "yt_8WUpBmG8iXM",
+    "source": "youtube",
+    "youtube": {
+      "url": "https://www.youtube.com/watch?v=8WUpBmG8iXM",
+      "title": "POV: Leg Day is My Favourite Day \ud83e\uddb5\ud83d\udd25",
+      "channel": "POV Personal Trainer",
+      "upload_date": "20250825"
+    },
+    "start_utc": "2025-08-25T00:00:00+00:00",
+    "duration_s": 1955.65,
+    "clips": [
+      {
+        "file": "8WUpBmG8iXM.mp4",
+        "path": "raw_youtube/8WUpBmG8iXM.mp4",
+        "duration_s": 1955.65,
+        "fps": 30.0,
+        "width": 1920,
+        "height": 1080,
+        "recorded_at": null,
+        "session_offset_s": 0.0,
+        "start_s": 0.0
+      }
+    ],
+    "split_from": {
+      "session_id": "yt_8WUpBmG8iXM",
+      "start_s": 0.0,
+      "end_s": 1955.65
+    }
   }
 ]

@@ -255,6 +255,16 @@
       "id": 51,
       "name": "decline_bench_press",
       "display_name": "Decline Bench Press"
+    },
+    {
+      "id": 52,
+      "name": "straight_arm_pulldown",
+      "display_name": "Straight Arm Pulldown"
+    },
+    {
+      "id": 53,
+      "name": "barbell_shoulder_press",
+      "display_name": "Barbell Shoulder Press"
     }
   ]
 }
