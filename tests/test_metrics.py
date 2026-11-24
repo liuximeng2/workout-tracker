@@ -1,4 +1,4 @@
-"""Unit tests for the building blocks of eval/metrics.py and workout_log."""
+"""Unit tests for the building blocks of eval/metrics.py and schema/."""
 
 import json
 from pathlib import Path
@@ -7,8 +7,8 @@ import pytest
 
 from eval import metrics as M
 from eval.score import DEFAULT_GT, load_ground_truth, score
-from workout_log.convert import annotation_to_log
-from workout_log.validate import validate_log, vocabulary
+from schema.convert import annotation_to_log
+from schema.validate import validate_log, vocabulary
 
 REPO = Path(__file__).resolve().parent.parent
 

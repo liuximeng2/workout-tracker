@@ -15,7 +15,7 @@ from typing import Any
 import jsonschema
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_PATH = REPO_ROOT / "schema" / "workout_log.schema.json"
+SCHEMA_PATH = Path(__file__).resolve().parent / "workout_log.schema.json"
 TAXONOMY_PATH = REPO_ROOT / "data" / "annotations" / "exercise_types.json"
 EPS = 1e-3
 

@@ -250,8 +250,10 @@ workout-tracker/
 │       ├── exercise_types.json    exercise taxonomy with stable IDs
 │       └── <session_id>.json
 │
-├── schema/
-│   └── workout_log.schema.json    JSON Schema of the §5.2 log; shared by the annotator, the agents and the scorer
+├── schema/                        the §5.2 log format, shared by the annotator, the agents and the scorer
+│   ├── workout_log.schema.json    JSON Schema of the log
+│   ├── convert.py                 annotation file → log (the annotator's export uses it too)
+│   └── validate.py                schema + timeline / set / vocabulary checks
 │
 ├── annotator/                     human annotation tool (an app, so not under data/)
 │   ├── dev.sh                     starts backend + frontend
@@ -264,8 +266,6 @@ workout-tracker/
 │   ├── agentic/                   coarse pass, then zoom in with tools
 │   ├── hybrid/                    motion signal for reps + VLM for exercise and weight
 │   └── streaming/                 wrapper that feeds any agent chunks (≈ one block each) and keeps the past 2 blocks
-│
-├── workout_log/                   §5.2 log: annotation → log conversion (used by the annotator too), validation
 │
 ├── eval/
 │   ├── metrics.py                 segmentation, set matching, reps, selective scoring

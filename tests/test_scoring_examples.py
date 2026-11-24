@@ -3,7 +3,7 @@
 import pytest
 
 from eval.examples import EXAMPLES, ground_truth, lookup, run
-from workout_log.validate import validate_log
+from schema.validate import validate_log
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=[e.id for e in EXAMPLES])

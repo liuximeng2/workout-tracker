@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ANNOTATIONS_DIR, NAME_RE, TAXONOMY_PATH, TOOL_VERSION, ensure_data_dirs
-from workout_log.convert import annotation_to_log
+from schema.convert import annotation_to_log
 
 from .models import ExerciseType, Repetition, Segment, SessionAnnotation, Taxonomy
 
@@ -166,7 +166,7 @@ class JsonFileStore:
 def to_workout_log(annotation: SessionAnnotation) -> dict[str, Any]:
     """The PROJECT.md §5.2 workout log: the format agents produce and the scorer reads.
 
-    The conversion lives in the shared workout_log package (repo root) so the scorer uses exactly the same code.
+    The conversion lives in the shared schema package (repo root) so the scorer uses exactly the same code.
     """
     return annotation_to_log(annotation.model_dump())
 

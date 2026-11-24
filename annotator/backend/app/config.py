@@ -10,7 +10,7 @@ BACKEND_DIR = APP_DIR.parent
 ANNOTATOR_DIR = BACKEND_DIR.parent
 REPO_ROOT = ANNOTATOR_DIR.parent
 
-# The shared workout_log package (repo root) holds the annotation -> workout log conversion.
+# The shared schema package (repo root) holds the annotation -> workout log conversion.
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 

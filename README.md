@@ -65,8 +65,7 @@ An agent writes one §5.2 workout log per session to `runs/<run>/predictions/<se
 ```
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
 pyproject.toml                 Python package (uv)
-schema/                        workout_log.schema.json (§5.2)
-workout_log/                   annotation -> workout log conversion, validation
+schema/                        the §5.2 log format: JSON Schema, annotation -> log conversion, validation
 eval/                          scorer, sanity baselines, worked examples
 docs/                          scoring.html + its build script
 tests/                         scorer tests

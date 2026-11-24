@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from workout_log.convert import as_log, is_annotation
-from workout_log.validate import validate_log
+from schema.convert import as_log, is_annotation
+from schema.validate import validate_log
 
 from . import metrics as M
 
