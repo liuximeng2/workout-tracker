@@ -1,0 +1,125 @@
+"""OpenAI-compatible model clients for Sail and Fireworks, with tokens, cost and timing per call.
+
+    from agents.providers import chat
+    r = chat("sail", "moonshotai/Kimi-K3.1-Pro", messages, max_tokens=500)
+    r.text, r.input_tokens, r.output_tokens, r.cost_usd, r.latency_s
+
+Keys come from .env at the repo root (SAIL_API_KEY, FIREWORKS_API_KEY).
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from dataclasses import asdict, dataclass, field
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(REPO_ROOT / ".env")
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    base_url: str
+    key_env: str
+    max_images_default: int  # per request, counting earlier turns
+
+
+PROVIDERS = {
+    "sail": Provider("sail", "https://api.sailresearch.com/v1", "SAIL_API_KEY", 20),
+    "fireworks": Provider("fireworks", "https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY", 120),
+}
+
+# Per-request image caps that differ from the provider default (Sail docs, images page).
+MAX_IMAGES = {
+    ("sail", "deepseek-ai/DeepSeek-V4.1-Flash-1017"): 6,
+    ("sail", "zai-org/GLM-5.3-Flash"): 8,
+}
+
+# Fireworks doesn't report prices through its API; USD per 1M tokens (input, output) from the model
+# library pages, 2026-11-24. Sail prices are read from GET /v1/models.
+FIREWORKS_PRICES = {
+    "accounts/fireworks/models/glm-5p3-flash": (0.15, 0.50),
+    "accounts/fireworks/models/deepseek-v4p1-flash": (0.30, 1.20),
+    "accounts/fireworks/models/deepseek-v4p1-flash-1017": (0.30, 1.20),
+    "accounts/fireworks/models/minimax-m3p1-flash": (0.15, 0.60),
+    "accounts/fireworks/models/ember-1": (3.00, 15.00),
+}
+
+
+@cache
+def client(provider: str) -> OpenAI:
+    p = PROVIDERS[provider]
+    key = os.environ.get(p.key_env)
+    if not key:
+        raise RuntimeError(f"{p.key_env} is not set (add it to .env at the repo root)")
+    return OpenAI(base_url=p.base_url, api_key=key, timeout=300, max_retries=2)
+
+
+@cache
+def models(provider: str) -> dict[str, dict[str, Any]]:
+    """model id -> metadata as reported by the provider's GET /v1/models."""
+    return {m.id: m.model_dump() for m in client(provider).models.list()}
+
+
+def vision_models(provider: str) -> list[str]:
+    out = []
+    for mid, d in models(provider).items():
+        if provider == "sail" and "image" in (d.get("input_modalities") or []):
+            out.append(mid)
+        if provider == "fireworks" and d.get("supports_image_input") and d.get("supports_chat") \
+                and d.get("kind") != "ROUTER":
+            out.append(mid)
+    return out
+
+
+def price(provider: str, model: str, tier: str = "asap") -> tuple[float, float] | None:
+    """(input, output) USD per 1M tokens, or None if unknown."""
+    if provider == "sail":
+        p = (models("sail").get(model, {}).get("pricing_usd_per_million_tokens") or {}).get(tier)
+        return (p["input"], p["output"]) if p else None
+    return FIREWORKS_PRICES.get(model)
+
+
+def max_images(provider: str, model: str) -> int:
+    return MAX_IMAGES.get((provider, model), PROVIDERS[provider].max_images_default)
+
+
+@dataclass
+class ChatResult:
+    provider: str
+    model: str
+    text: str
+    input_tokens: int
+    output_tokens: int
+    reasoning_tokens: int | None
+    latency_s: float
+    cost_usd: float | None
+    finish_reason: str | None
+    raw_usage: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> ChatResult:
+    t0 = time.perf_counter()
+    resp = client(provider).chat.completions.create(model=model, messages=messages, **kwargs)
+    latency = time.perf_counter() - t0
+    u = resp.usage.model_dump() if resp.usage else {}
+    inp, out = u.get("prompt_tokens") or 0, u.get("completion_tokens") or 0
+    reasoning = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
+    pr = price(provider, model, kwargs.get("service_tier") or "asap")
+    choice = resp.choices[0]
+    return ChatResult(
+        provider=provider, model=model, text=choice.message.content or "",
+        input_tokens=inp, output_tokens=out, reasoning_tokens=reasoning, latency_s=latency,
+        cost_usd=None if pr is None else (inp * pr[0] + out * pr[1]) / 1e6,
+        finish_reason=choice.finish_reason, raw_usage=u,
+    )
