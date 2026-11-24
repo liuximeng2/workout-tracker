@@ -47,10 +47,30 @@ Fill in each set's exercise, equipment and weight in lb (**one** dumbbell for du
 
 The annotator uses ports 8010 (API) and 5180 (UI), so it can run alongside the fpov-workout annotator (8000 / 5173). Override them with `WT_API_PORT` / `WT_UI_PORT`.
 
+## Scoring
+
+Python tooling uses [uv](https://docs.astral.sh/uv/): `uv sync` once, then:
+
+```bash
+uv run pytest                                   # scorer unit tests
+uv run python -m eval.baselines                 # sanity baselines -> runs/baseline_*/predictions
+uv run python -m eval.score --pred runs/baseline_all_rest/predictions --out runs/baseline_all_rest/metrics.json
+uv run python docs/build_scoring_doc.py         # rebuild docs/scoring.html after changing the scorer
+```
+
+An agent writes one §5.2 workout log per session to `runs/<run>/predictions/<session_id>.json`. The scorer compares it with every annotation marked complete. Open [`docs/scoring.html`](docs/scoring.html) to see how each metric works, with worked examples.
+
 ## Layout (so far)
 
 ```
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
+pyproject.toml                 Python package (uv)
+schema/                        workout_log.schema.json (§5.2)
+workout_log/                   annotation -> workout log conversion, validation
+eval/                          scorer, sanity baselines, worked examples
+docs/                          scoring.html + its build script
+tests/                         scorer tests
+runs/                          run outputs (not in git)
 data/
   scripts/                     build_session_manifest.py, add_youtube.py, make_proxies.py
   sessions.json                clip -> session mapping

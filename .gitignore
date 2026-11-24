@@ -228,3 +228,6 @@ data/annotations/*.tmp
 
 # macOS
 .DS_Store
+
+# Experiment outputs (PROJECT.md §9.1); commit summaries deliberately if needed
+runs/

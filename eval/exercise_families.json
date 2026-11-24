@@ -1,0 +1,20 @@
+{
+  "description": "Exercise families for the lenient 'family' accuracy (the main score uses exact names). Grouped by movement pattern. An exercise not listed here is its own family. Names must exist in data/annotations/exercise_types.json.",
+  "families": {
+    "bench_press": [
+      "barbell_bench_press", "incline_barbell_bench_press", "decline_bench_press", "close_grip_bench_press",
+      "dumbbell_bench_press", "incline_dumbbell_bench_press", "chest_press_machine"
+    ],
+    "chest_fly": ["dumbbell_fly", "cable_fly", "pec_deck", "chest_butterfly"],
+    "squat": ["barbell_squat", "goblet_squat", "hack_squat"],
+    "lunge": ["lunge", "bulgarian_split_squat"],
+    "deadlift": ["deadlift", "romanian_deadlift"],
+    "vertical_pull": ["pull_up", "lat_pulldown"],
+    "row": ["seated_cable_row", "barbell_row", "dumbbell_row", "t_bar_row"],
+    "shoulder_press": ["overhead_press", "barbell_shoulder_press", "dumbbell_shoulder_press", "shoulder_press_machine"],
+    "rear_delt": ["rear_delt_fly", "face_pull"],
+    "biceps_curl": ["barbell_curl", "dumbbell_curl", "hammer_curl", "preacher_curl", "cable_curl"],
+    "triceps_extension": ["tricep_pushdown", "overhead_tricep_extension", "skull_crusher"],
+    "crunch": ["crunch", "cable_crunch"]
+  }
+}

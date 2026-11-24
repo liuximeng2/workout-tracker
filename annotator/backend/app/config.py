@@ -2,12 +2,17 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = APP_DIR.parent
 ANNOTATOR_DIR = BACKEND_DIR.parent
 REPO_ROOT = ANNOTATOR_DIR.parent
+
+# The shared workout_log package (repo root) holds the annotation -> workout log conversion.
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 # Everything about the dataset lives in data/ (see PROJECT.md §9.1).
 DATA_DIR = Path(os.environ.get("WT_DATA_DIR", REPO_ROOT / "data")).resolve()

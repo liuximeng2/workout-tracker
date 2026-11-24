@@ -1,6 +1,6 @@
 # Workout Tracker: Project Overview
 
-> **Status:** Draft v0.7 (2026-11-15). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
+> **Status:** Draft v0.8 (2026-11-24). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
 
 ## 1. One-line summary
 
@@ -167,6 +167,8 @@ Notes:
 ### 6.2 Metrics
 
 > **Start simple.** The first scorer reports only a few easy-to-read numbers: per-second label accuracy, and per set whether the exercise, weight and rep count are each exactly right (plus rep-count error). The full list below is a menu of candidates. Which ones we keep, and the wrong-answer penalty, will be decided later.
+>
+> **Implemented (v1, `eval/`):** label accuracy and macro-F1 over 0.1 s samples; set precision / recall / F1 with one-to-one matching at temporal IoU ≥ 0.5; for exercise, weight and reps on matched sets, a selective score of +1 correct, −penalty wrong, 0 abstained (default penalty 1, `--wrong-penalty`), **normalized by the number of matched sets whose ground truth has a value**, so a perfect log scores 1 and always abstaining scores 0. Answering when the ground truth is `null` counts as wrong. Weight and reps need an exact match; ±5 lb / ±10 % and rep MAE / ±1 are diagnostics only. Exercise needs the exact name; a lenient family accuracy (`eval/exercise_families.json`) is reported alongside. Log accuracy = true sets matched with all three fields right (both `null` counts as right) ÷ true sets. Every rule, with worked scenarios, is in [`docs/scoring.html`](docs/scoring.html).
 
 | Aspect | Metric(s) |
 |---|---|
@@ -263,9 +265,14 @@ workout-tracker/
 │   ├── hybrid/                    motion signal for reps + VLM for exercise and weight
 │   └── streaming/                 wrapper that feeds any agent chunks (≈ one block each) and keeps the past 2 blocks
 │
+├── workout_log/                   §5.2 log: annotation → log conversion (used by the annotator too), validation
+│
 ├── eval/
 │   ├── metrics.py                 segmentation, set matching, reps, selective scoring
 │   ├── score.py                   prediction + ground truth → metrics.json
+│   ├── examples.py                worked scoring scenarios (tested, and drawn in docs/scoring.html)
+│   ├── baselines.py               trivial predictions (gt, all_rest, gt_segments_abstain) to sanity-check the scorer
+│   ├── exercise_families.json     exercise → family, for the lenient exercise metric
 │   ├── agreement.py               agreement between two human annotators
 │   └── run.py                     run agent × model × session, then score
 │
@@ -276,6 +283,7 @@ workout-tracker/
 │       ├── predictions/<session_id>.json
 │       ├── metrics.json
 │       └── logs/                  prompts, responses, token counts, cost
+├── docs/                          scoring.html (how scoring works) + the script that builds it
 ├── reports/                       analysis notebooks, figures, final write-up
 └── tests/                         scorer unit tests (hand-built cases with known answers)
 ```
@@ -291,7 +299,7 @@ Principles:
 
 1. **Restructure + annotator:** move to the layout above, rebuild the annotator, and write `data/annotations/guidelines.md`. ✅ Done.
 2. **Ground truth:** annotate both sessions, with a second annotator on part of one to measure agreement. Record and annotate more sessions as they come in (target: 10).
-3. **Scoring:** write `schema/` and `eval/` with unit tests, before any agent, so "good" is defined first.
+3. **Scoring:** write `schema/` and `eval/` with unit tests, before any agent, so "good" is defined first. ✅ Done (v1).
 4. **Baseline:** build `agents/common` and the `naive_vlm` baseline, plus the first scored run.
 5. **Main agents:** add `agentic` and `hybrid`, then error analysis.
 6. **Streaming:** build the wrapper and compare offline vs. streaming.
@@ -318,6 +326,9 @@ Principles:
 - ✅ Streaming: a chunk is ideally one block (exercising / setup / rest segment), and the agent keeps the past 2 blocks. Open to exploration.
 - ✅ Metrics: start with very simple ones (§6.2). Decide on the full set, including the wrong-answer penalty, later.
 - ✅ Dataset target: 10 sessions in total.
+- ✅ Scoring v1 (§6.2): `null` ground truth + an answer = wrong (−1); weight exact (±5 lb / ±10 % as diagnostics); exercise exact plus a family metric; selective score normalized by answerable sets.
+- ✅ No dev/test split for now (nothing is trained): agents are developed and scored on all annotated sessions, and that is stated in the write-up. Sessions recorded later can become a held-out test set.
+- ✅ Python: `uv` + `pyproject.toml` at the repo root (the annotator backend keeps its own venv).
 
 **Still open**
 
@@ -325,4 +336,3 @@ Principles:
 - [ ] How should supersets (alternating two exercises) be labeled?
 - [ ] Final metric set and the wrong-answer penalty for abstention scoring (after the simple first version).
 - [ ] Keep the name `data/raw_recorded_data/`, or shorten it to `data/raw/`?
-- [ ] Use `uv` + `pyproject.toml` for the Python side?
