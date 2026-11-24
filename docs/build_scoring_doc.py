@@ -70,7 +70,8 @@ def _diff_svg(gt_segs: list[dict], pred_segs: list[dict], y: float) -> str:
     n = int(DURATION / step)
     for i in range(n + 1):
         t = (i + 0.5) * step
-        bad = i < n and gt_at(t) != pred_at(t)
+        # headline view: setup and rest are the same label
+        bad = i < n and M.BINARY.get(gt_at(t), gt_at(t)) != M.BINARY.get(pred_at(t), pred_at(t))
         if bad and start is None:
             start = i * step
         if not bad and start is not None:
@@ -208,14 +209,16 @@ def baseline_table() -> str:
         f = p["fields"]
         rows.append(
             f"<tr><td><code>{name}</code></td><td>{_pct(p['segmentation']['accuracy'])}</td>"
-            f"<td>{_pct(p['segmentation']['macro_f1'])}</td><td>{_pct(p['sets']['f1'])}</td>"
+            f"<td>{_pct(p['segmentation']['per_label']['exercising']['f1'])}</td>"
+            f"<td>{_pct(p['segmentation_3label']['macro_f1'])}</td><td>{_pct(p['sets']['f1'])}</td>"
             f"<td>{_sel(f['exercise']['selective_score'])}</td><td>{_sel(f['weight']['selective_score'])}</td>"
             f"<td>{_sel(f['reps']['selective_score'])}</td><td>{_pct(f['weight']['coverage'])}</td>"
             f"<td>{_pct(p['log_accuracy'])}</td></tr>")
     n_sets = sum(len(log["sets"]) for log, _ in truth.values())
     return (f"<p>Pooled over the {len(truth)} complete annotated sessions ({n_sets} sets): "
             f"{', '.join(f'<code>{s}</code>' for s in truth)}.</p>"
-            "<table class='data'><tr><th>baseline</th><th>label acc.</th><th>macro-F1</th><th>set F1</th>"
+            "<table class='data'><tr><th>baseline</th><th>label acc.</th><th>exercising F1</th>"
+            "<th>3-label macro-F1</th><th>set F1</th>"
             "<th>exercise</th><th>weight</th><th>reps</th><th>weight coverage</th><th>log acc.</th></tr>"
             + "".join(rows) + "</table>")
 
@@ -337,14 +340,14 @@ def build() -> str:
 <p class="lede">The scorer (<code>eval/score.py</code>) compares an agent's workout log with the human ground truth
 of the same session. This page explains every rule and shows, scenario by scenario, what happens to the score. All
 numbers on this page are produced by the real scorer (<code>docs/build_scoring_doc.py</code>), not written by hand.</p>
-<nav class="toc"><a href="#overview">Overview</a><a href="#outcomes">Field outcomes</a><a href="#selective">Selective
+<nav class="toc"><a href="#overview">Overview</a><a href="#timeline">Timeline</a><a href="#outcomes">Field outcomes</a><a href="#selective">Selective
 score</a><a href="#weight">Weight rules</a>{''.join(toc)}<a href="#baselines">Baselines on real data</a>
 <a href="#reference">Metric reference</a></nav>
 
 <h2 id="overview">Overview: four stages</h2>
 <div class="stages">
 <div class="stage"><div class="n">1 · Timeline</div><b>Label accuracy</b><p>Both timelines are sampled every
-~0.1 s. Share of time with the same label (exercising / setup / rest); also per-label F1 and macro-F1.</p></div>
+~0.1 s. Share of time where both agree on <i>exercising</i> vs. <i>not exercising</i> (setup counts as rest).</p></div>
 <div class="stage"><div class="n">2 · Set detection</div><b>Match sets</b><p>Each true set is paired with at most
 one predicted set, if their temporal IoU ≥ 0.5. Unpaired = <i>missed</i> or <i>extra</i>.</p></div>
 <div class="stage"><div class="n">3 · Set fields</div><b>Exercise, weight, reps</b><p>On paired sets only: each field
@@ -358,9 +361,24 @@ video (null).</p>
 <div class="legend"><span><span class="sw" style="background:var(--ex)"></span>exercising</span>
 <span><span class="sw" style="background:var(--setup)"></span>setup</span>
 <span><span class="sw" style="background:var(--rest)"></span>rest</span>
-<span><span class="sw" style="background:var(--diff)"></span>labels disagree</span>
+<span><span class="sw" style="background:var(--diff)"></span>disagree on exercising vs. not</span>
 <span>- - - matched pair, with its IoU</span></div>
 {timeline_svg(gt, gt, perfect['per_set'])}
+
+<h2 id="timeline">Timeline: why setup counts as rest</h2>
+<p>The headline timeline metric has two labels, <b>exercising</b> and <b>not exercising</b>: setup is merged into rest
+before label accuracy and F1 are computed. Agents may (and should) still output <code>setup</code> segments; they just
+aren't penalized for where those segments start and end.</p>
+<ul>
+<li>Setup is about 10 % of annotated time but would be one of three labels in macro-F1, so an agent that never
+predicts it could never get macro-F1 above ≈ 67 %.</li>
+<li>Setup is annotated only when equipment handling is visible, so the amount varies a lot by session (from 2 % to
+17 % of the time). Scoring its boundaries mostly measures annotator style.</li>
+<li>What setup is useful for, reading the weight, is already scored by the weight field.</li>
+</ul>
+<p>The three-label numbers (exercising / setup / rest) are still in the JSON as <code>segmentation_3label</code>, as a
+diagnostic. A dedicated <i>weight-change</i> metric (did the agent notice when the weight changed between sets?) is
+planned for later.</p>
 
 <h2 id="match">Set matching (IoU)</h2>
 <p>IoU (intersection over union) of two sets = seconds they overlap ÷ seconds covered by either. A predicted set pairs
@@ -423,14 +441,15 @@ the same thing with families (<code>eval/exercise_families.json</code>); an exer
 <p>Trivial predictions built from the ground truth (<code>eval/baselines.py</code>) that pin down the ends of each scale.
 Any real agent should land between <code>all_rest</code> / <code>gt_segments_abstain</code> and <code>gt</code>.</p>
 {baselines}
-<div class="callout"><code>all_rest</code> already gets about half of the seconds right, because rest is the largest
-label. That's why macro-F1 (which weights the three labels equally) is reported next to label accuracy.</div>
+<div class="callout"><code>all_rest</code> already gets most seconds right, because not exercising is about two thirds of
+the time. That's why <b>exercising F1</b> is reported next to label accuracy: it is 0 for <code>all_rest</code>.</div>
 
 <h2 id="reference">Metric reference</h2>
 <table>
 <tr><th>metric</th><th>definition</th><th>JSON path</th></tr>
-<tr><td>label accuracy</td><td>seconds with the same label ÷ session seconds (uncovered seconds count as wrong)</td><td><code>segmentation.accuracy</code></td></tr>
-<tr><td>macro-F1</td><td>mean of per-label F1 over exercising / setup / rest (labels absent from both are skipped)</td><td><code>segmentation.macro_f1</code></td></tr>
+<tr><td>label accuracy</td><td>seconds where both say exercising, or both say not exercising (setup = rest) ÷ session seconds; uncovered seconds count as wrong</td><td><code>segmentation.accuracy</code></td></tr>
+<tr><td>exercising F1</td><td>F1 of the exercising label over seconds</td><td><code>segmentation.per_label.exercising.f1</code></td></tr>
+<tr><td>3-label diagnostics</td><td>the same with exercising / setup / rest kept apart, incl. macro-F1 (labels absent from both are skipped)</td><td><code>segmentation_3label.*</code></td></tr>
 <tr><td>set precision / recall / F1</td><td>matched ÷ predicted sets, matched ÷ true sets, 2·matched ÷ (true + predicted)</td><td><code>sets.*</code></td></tr>
 <tr><td>selective score</td><td>points ÷ answerable matched sets (per field)</td><td><code>fields.&lt;f&gt;.selective_score</code></td></tr>
 <tr><td>coverage</td><td>answered ÷ matched sets</td><td><code>fields.&lt;f&gt;.coverage</code></td></tr>

@@ -94,7 +94,7 @@ def _f(x: float | None, pct: bool = True) -> str:
 
 
 def format_table(result: dict[str, Any]) -> str:
-    head = (f"{'session':<22} {'valid':>5} {'lblAcc':>6} {'mF1':>6} {'setF1':>6} │ "
+    head = (f"{'session':<22} {'valid':>5} {'lblAcc':>6} {'exF1':>6} {'setF1':>6} │ "
             f"{'exSel':>6} {'exCov':>6} {'exAcc':>6} │ {'wSel':>6} {'wCov':>6} {'wAcc':>6} │ "
             f"{'rSel':>6} {'rMAE':>6} │ {'logAcc':>6}")
     lines = [head, "─" * len(head)]
@@ -102,7 +102,7 @@ def format_table(result: dict[str, Any]) -> str:
     def row(name: str, r: dict[str, Any], valid: str) -> str:
         seg, sets, fl = r["segmentation"], r["sets"], r["fields"]
         ex, w, rp = fl["exercise"], fl["weight"], fl["reps"]
-        return (f"{name:<22} {valid:>5} {_f(seg['accuracy']):>6} {_f(seg['macro_f1']):>6} {_f(sets['f1']):>6} │ "
+        return (f"{name:<22} {valid:>5} {_f(seg['accuracy']):>6} {_f(seg['per_label']['exercising']['f1']):>6} {_f(sets['f1']):>6} │ "
                 f"{_f(ex['selective_score'], False):>6} {_f(ex['coverage']):>6} {_f(ex['accuracy_answered']):>6} │ "
                 f"{_f(w['selective_score'], False):>6} {_f(w['coverage']):>6} {_f(w['accuracy_answered']):>6} │ "
                 f"{_f(rp['selective_score'], False):>6} {_f(rp['mae'], False):>6} │ {_f(r['log_accuracy']):>6}")
@@ -112,7 +112,8 @@ def format_table(result: dict[str, Any]) -> str:
         lines.append(row(sid, r, "yes" if r["valid"] else "NO"))
     lines.append("─" * len(head))
     lines.append(row("POOLED", result["pooled"], ""))
-    lines.append("Percentages except Sel (selective score, -1..1) and MAE (reps). "
+    lines.append("lblAcc / exF1: exercising vs. not exercising (setup counts as rest). "
+                 "Percentages except Sel (selective score, -1..1) and MAE (reps). "
                  f"Wrong-answer penalty = {result['config']['wrong_penalty']}.")
     bad = [(sid, i) for sid in result["sessions"] for i in result["per_session"][sid]["issues"]]
     for sid, i in bad[:20]:

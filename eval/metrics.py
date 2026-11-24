@@ -2,7 +2,9 @@
 
 Every rule here is explained, with worked examples, in docs/scoring.html.
 
-1. Segmentation  - sample both timelines every ~0.1 s; label accuracy, per-label P/R/F1, macro-F1.
+1. Segmentation  - sample both timelines every ~0.1 s. Headline: exercising vs. not exercising (setup counts
+                   as rest), label accuracy, per-label P/R/F1, macro-F1. The three-label view (exercising /
+                   setup / rest) is kept as a diagnostic in `segmentation_3label`.
 2. Set detection - one-to-one matching of exercising sets by temporal IoU >= 0.5; precision / recall / F1.
 3. Set fields    - on matched sets, exercise / weight / reps each get an outcome:
                      correct (+1), wrong (-penalty), wrong_unanswerable (-penalty: ground truth is null,
@@ -25,6 +27,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 LABELS = ("exercising", "setup", "rest")
+# Headline segmentation is binary: setup is merged into rest. Setup boundaries are annotated unevenly
+# (only when equipment handling is visible) and its usefulness, reading the weight, is scored by the weight field.
+BINARY = {"exercising": "exercising", "setup": "not_exercising", "rest": "not_exercising"}
+BINARY_LABELS = ("exercising", "not_exercising")
 NO_LABEL = "none"  # prediction doesn't cover this moment (only for invalid predictions)
 SAMPLE_STEP_S = 0.1
 IOU_THRESHOLD = 0.5
@@ -68,15 +74,28 @@ def segmentation_confusion(
     return conf
 
 
-def segmentation_summary(conf: dict[str, dict[str, float]]) -> dict[str, Any]:
+def collapse(conf: dict[str, dict[str, float]], mapping: dict[str, str]) -> dict[str, dict[str, float]]:
+    """Merge labels of a confusion matrix (e.g. setup -> not_exercising). Unmapped labels (none) stay."""
+    out: dict[str, dict[str, float]] = {}
+    for g, row in conf.items():
+        for p, v in row.items():
+            gg, pp = mapping.get(g, g), mapping.get(p, p)
+            out.setdefault(gg, {})
+            out[gg][pp] = out[gg].get(pp, 0.0) + v
+    return out
+
+
+def segmentation_summary(
+    conf: dict[str, dict[str, float]], labels: tuple[str, ...] = LABELS,
+) -> dict[str, Any]:
     total = sum(sum(row.values()) for row in conf.values())
-    correct = sum(conf[l][l] for l in LABELS)
+    correct = sum(conf.get(l, {}).get(l, 0.0) for l in labels)
     per_label = {}
     f1s = []
-    for l in LABELS:
-        gt_s = sum(conf[l].values())
-        pred_s = sum(conf[g][l] for g in conf)
-        tp = conf[l][l]
+    for l in labels:
+        gt_s = sum(conf.get(l, {}).values())
+        pred_s = sum(row.get(l, 0.0) for row in conf.values())
+        tp = conf.get(l, {}).get(l, 0.0)
         precision = tp / pred_s if pred_s else None
         recall = tp / gt_s if gt_s else None
         f1 = 2 * tp / (gt_s + pred_s) if (gt_s + pred_s) else None
@@ -290,7 +309,8 @@ class Tally:
         r = self.n_matched / self.n_gt_sets if self.n_gt_sets else None
         f1 = 2 * self.n_matched / (self.n_gt_sets + self.n_pred_sets) if (self.n_gt_sets + self.n_pred_sets) else None
         return {
-            "segmentation": segmentation_summary(self.confusion),
+            "segmentation": segmentation_summary(collapse(self.confusion, BINARY), BINARY_LABELS),
+            "segmentation_3label": segmentation_summary(self.confusion),
             "sets": {
                 "n_gt": self.n_gt_sets, "n_pred": self.n_pred_sets, "n_matched": self.n_matched,
                 "precision": p, "recall": r, "f1": f1,

@@ -168,7 +168,7 @@ Notes:
 
 > **Start simple.** The first scorer reports only a few easy-to-read numbers: per-second label accuracy, and per set whether the exercise, weight and rep count are each exactly right (plus rep-count error). The full list below is a menu of candidates. Which ones we keep, and the wrong-answer penalty, will be decided later.
 >
-> **Implemented (v1, `eval/`):** label accuracy and macro-F1 over 0.1 s samples; set precision / recall / F1 with one-to-one matching at temporal IoU ≥ 0.5; for exercise, weight and reps on matched sets, a selective score of +1 correct, −penalty wrong, 0 abstained (default penalty 1, `--wrong-penalty`), **normalized by the number of matched sets whose ground truth has a value**, so a perfect log scores 1 and always abstaining scores 0. Answering when the ground truth is `null` counts as wrong. Weight and reps need an exact match; ±5 lb / ±10 % and rep MAE / ±1 are diagnostics only. Exercise needs the exact name; a lenient family accuracy (`eval/exercise_families.json`) is reported alongside. Log accuracy = true sets matched with all three fields right (both `null` counts as right) ÷ true sets. Every rule, with worked scenarios, is in [`docs/scoring.html`](docs/scoring.html).
+> **Implemented (v1, `eval/`):** label accuracy and exercising F1 over 0.1 s samples, on **exercising vs. not exercising** (setup is merged into rest; the three-label numbers are kept as a diagnostic, and a weight-change metric may replace setup scoring later); set precision / recall / F1 with one-to-one matching at temporal IoU ≥ 0.5; for exercise, weight and reps on matched sets, a selective score of +1 correct, −penalty wrong, 0 abstained (default penalty 1, `--wrong-penalty`), **normalized by the number of matched sets whose ground truth has a value**, so a perfect log scores 1 and always abstaining scores 0. Answering when the ground truth is `null` counts as wrong. Weight and reps need an exact match; ±5 lb / ±10 % and rep MAE / ±1 are diagnostics only. Exercise needs the exact name; a lenient family accuracy (`eval/exercise_families.json`) is reported alongside. Log accuracy = true sets matched with all three fields right (both `null` counts as right) ÷ true sets. Every rule, with worked scenarios, is in [`docs/scoring.html`](docs/scoring.html).
 
 | Aspect | Metric(s) |
 |---|---|
@@ -327,6 +327,7 @@ Principles:
 - ✅ Metrics: start with very simple ones (§6.2). Decide on the full set, including the wrong-answer penalty, later.
 - ✅ Dataset target: 10 sessions in total.
 - ✅ Scoring v1 (§6.2): `null` ground truth + an answer = wrong (−1); weight exact (±5 lb / ±10 % as diagnostics); exercise exact plus a family metric; selective score normalized by answerable sets.
+- ✅ The headline timeline metric ignores setup (merged into rest): setup is annotated unevenly, and its use, reading the weight, is scored by the weight field. Three-label numbers stay as a diagnostic.
 - ✅ No dev/test split for now (nothing is trained): agents are developed and scored on all annotated sessions, and that is stated in the write-up. Sessions recorded later can become a held-out test set.
 - ✅ Python: `uv` + `pyproject.toml` at the repo root (the annotator backend keeps its own venv).
 

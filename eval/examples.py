@@ -161,6 +161,22 @@ EXAMPLES: list[Example] = [
         {"sets.n_matched": 2, "sets.n_pred": 3, "fields.reps.wrong": 1, "log_accuracy": 0.5},
     ),
     Example(
+        "no_setup", "Timeline & set detection",
+        "the agent never predicts setup (calls the 20-30 s setup rest)?",
+        "<b>No effect on the headline.</b> The headline timeline metric is exercising vs. not exercising, "
+        "so setup and rest are the same label there: label accuracy stays 100 %. The three-label diagnostic "
+        "(<code>segmentation_3label</code>) does see it: 110 / 120 seconds right, and setup F1 = 0, which drags "
+        "its macro-F1 down to 0.64. Setup still matters indirectly: it's where the weight is readable, and "
+        "the weight score rewards reading it.",
+        _timeline(
+            [_seg(0, 30, "rest"), _seg(30, 60, "exercising", "s1"), _seg(60, 80, "rest"),
+             _seg(80, 100, "exercising", "s2"), _seg(100, 120, "rest")],
+            [copy.deepcopy(S1), copy.deepcopy(S2)]),
+        {"segmentation.accuracy": 1.0, "segmentation_3label.accuracy": 110 / 120,
+         "segmentation_3label.per_label.setup.f1": 0.0,
+         "segmentation_3label.macro_f1": (1 + 0 + 120 / 130) / 3, "log_accuracy": 1.0},
+    ),
+    Example(
         "gap", "Timeline & set detection",
         "the agent's timeline has a hole (nothing predicted for 60-80 s)?",
         "The prediction is <b>invalid</b> (the validator reports a <code>gap</code> error and the score "

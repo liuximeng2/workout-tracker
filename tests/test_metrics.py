@@ -79,6 +79,16 @@ def test_segmentation_confusion_counts_seconds():
     assert s["accuracy"] == pytest.approx(0.9)
 
 
+def test_binary_view_merges_setup_into_rest():
+    gt = [{"start": 0, "end": 10, "label": "setup"}, {"start": 10, "end": 20, "label": "exercising"}]
+    pred = [{"start": 0, "end": 10, "label": "rest"}, {"start": 10, "end": 20, "label": "exercising"}]
+    conf = M.segmentation_confusion(gt, pred, 20)
+    assert M.segmentation_summary(conf)["accuracy"] == pytest.approx(0.5)
+    binary = M.segmentation_summary(M.collapse(conf, M.BINARY), M.BINARY_LABELS)
+    assert binary["accuracy"] == pytest.approx(1.0)
+    assert binary["per_label"]["exercising"]["f1"] == pytest.approx(1.0)
+
+
 # ---- real data --------------------------------------------------------------------------------
 
 def _annotations():
