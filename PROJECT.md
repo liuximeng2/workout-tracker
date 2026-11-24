@@ -1,10 +1,10 @@
 # Workout Tracker: Project Overview
 
-> **Status:** Draft v0.8 (2026-11-24). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
+> **Status:** Draft v0.9 (2026-11-24). This is a living document. Decisions made so far are marked ✅ in §10. The remaining open questions still need team input.
 
 ## 1. One-line summary
 
-Build and **evaluate** an AI agent that watches a first-person workout video (recorded on Meta Ray-Ban glasses) and produces a **complete, second-by-second log of the session**: when the user is exercising, which exercise it is, the weight, the reps per set, and how long they rest. The output is a workout log the user could save directly.
+Build and **evaluate** an AI agent that watches a first-person workout video (recorded on Meta Ray-Ban glasses) and produces a **complete, second-by-second log of the session**: when the user is exercising, which exercise it is, the weight, the reps per set, and how long they rest. The output is a workout log the user could save directly. The agent can't watch every frame, so it **uses tools to decide what to look at** (single frames, contact sheets of many frames, zooms), and it should finish the job **at minimal cost and wall-clock time**.
 
 ## 2. Motivation
 
@@ -31,12 +31,16 @@ Given **only the video frames** of a session (no audio), the agent outputs:
    - Rep count (full reps only), or **unknown**
    - Set number within that exercise
 3. **Derived session statistics.** Rest between sets and between exercises, total working time, total volume (sets × reps × weight), session duration.
+4. **Efficiently.** A session has ~62,000 frames, far more than any model can take in. The agent works through tools (§6.4) that render frames or contact sheets of the parts it chooses, and it should use them strategically: find the sets, then look closely only where needed. **Cost and wall-clock time are part of the result**, reported next to accuracy for every run.
+
+> **Rep counting is deferred for now.** Reps stay in the output and in the scorer, but agents may answer `reps: null` (scored 0) and rep accuracy isn't a target yet. Locating sets, recognizing exercises and reading weights come first.
 
 ### Secondary goals
 
 - **An evaluation framework.** Human ground-truth annotations (collected with our own annotation tool, §6), metrics and a harness, so any agent or model can be scored on the same footing. This is the core deliverable of an *agent evaluation* project.
 - **A comparison of operating modes.** Offline (whole video) vs. streaming (incremental chunks); see §4.
 - **Error analysis.** Where agents fail (rep counting, weight reading, exercise confusion, boundary timing) and why.
+- **Agent strategy.** How agents spend their budget: whether they find every set, how much they look at rest periods, how they trade cost and time against accuracy.
 
 ### Non-goals (for now)
 
@@ -53,7 +57,7 @@ We plan to build and compare two settings.
 ### Mode A: Offline (whole-session), the starting point
 
 - Input: the entire session. The glasses split a session into many clips (§7), so these are stitched back to back into one continuous session timeline using `data/sessions.json`.
-- The agent may look at any part of the video, in any order, as many times as it likes (subject to a compute/token budget).
+- The agent may look at any part of the video, in any order, as often as it likes, through its tools (§6.4), within a budget (fixed-budget runs) or until it decides it's done (free runs).
 - This is the simpler setting and gives an upper bound on achievable accuracy.
 
 ### Mode B: Streaming (incremental), the target setting
@@ -179,17 +183,40 @@ Notes:
 | Weight estimation | Selective score (below); exact-match % and within ±5 lb / ±10 % on answered sets; abstention rate |
 | Rest timing | MAE of rest duration between consecutive sets |
 | End-to-end log | "Log accuracy": fraction of sets where exercise, reps and weight are all correct |
-| Efficiency | Wall-clock time, API cost / tokens, frames processed |
+| Efficiency | **Cost ($)** and tokens; **wall-clock time** (split into model, tool and overhead time); model turns; frames viewed (as contact-sheet tiles and as full frames). Both cost and wall-clock are headline numbers. |
+| Strategy (from the trace + ground truth) | **Set coverage**: share of true sets the agent looked at closely enough to read (a minimum frame density inside the set); **wasted looks**: share of requested frames that fall in rest; re-visits of the same stretch; time and cost until each set was first found |
 | Streaming only | Commit latency (time from true set end to log entry), accuracy delta vs. offline, revision count |
+
+**Presenting results.** Accuracy alone isn't the result: each system is shown as a point (or a curve, across budgets) of accuracy vs. cost and accuracy vs. wall-clock time. "Agent A matches B's log accuracy at a third of the cost" is the kind of statement we want to make.
+
+**Timing protocol.** Wall-clock time is noisy, so for timed runs: the Sail service tier is pinned (`asap`; Balanced and Flex queue by design), frames are pre-extracted so tool time doesn't depend on disk-cache misses, each step records model, tool and overhead time separately, and we report the median over repeated runs. Cost needs no protocol: it follows from token counts.
 
 **Selective scoring (abstaining over guessing).** For exercise and weight, each matched set could score **+1 if correct, 0 if abstained, −1 if wrong** (the penalty size is still to be decided). Under this rule an agent that always abstains scores 0, and guessing only pays off when the agent is right more often than wrong. We also report coverage (the fraction answered) and accuracy on answered sets, so the trade-off is visible.
 
-### 6.3 Baselines and agents to compare (initial ideas)
+### 6.3 Systems and comparison design
 
-- **Naive VLM baseline:** sample frames uniformly, put them all in one prompt, ask for the log.
-- **Agentic VLM:** an agent with tools such as `get_frames(t_start, t_end, fps)`, `zoom(frame, region)` and `motion_signal(t_start, t_end)`. It first does a coarse pass to find intervals, then zooms in to count reps or read weights, often during `setup` segments.
-- **Hybrid:** classical signal processing for reps (e.g. periodicity in optical flow or camera motion) combined with a VLM for exercise and weight recognition.
-- Different backbone models (e.g. Claude, Gemini, GPT, open-source VLMs) compared under the same harness.
+- **Primary system: the tool-using agent** (`agents/tool_agent/`). A VLM that calls the tools of §6.4 in a loop: typically a coarse pass with contact sheets to find the sets, then single frames or zooms where the exercise or weight needs a closer look (often in `setup`), then `submit_log`. Its strategy is up to the model and the prompt.
+- **Fixed-schedule baseline** (`agents/fixed_schedule/`). The same tools on a fixed plan with no decisions, e.g. contact sheets of the whole session at 0.5 fps and one pass to write the log. The tool agent has to beat it on accuracy at equal cost/time, or on cost/time at equal accuracy; otherwise its strategy adds nothing.
+- **Oracle-segmentation runs.** The agent is given the true set boundaries, which isolates *reading a set* (exercise, weight) from *finding sets*.
+- **Tool ablations.** Remove one tool (e.g. contact sheets, or high-resolution frames) and measure the change in accuracy and cost/time.
+- **Backbone comparison.** Different VLMs under the same tools, prompt and budget (§10: Sail and Fireworks models).
+- **Repeats.** Agent trajectories vary between runs, so each configuration runs ~3 times and we report the spread.
+- **Later:** a hybrid that adds a `motion_signal` tool (camera-motion / optical-flow periodicity) for rep counting, once reps are back in focus.
+
+### 6.4 Agent environment
+
+The environment is part of the benchmark: tools, budgets and limits are **fixed and versioned**, so a comparison measures the model and strategy, not the setup.
+
+- **Tools** (first version):
+  - `session_info()`: duration and clip boundaries.
+  - `get_frame(t, resolution)`: one frame at time `t`.
+  - `contact_sheet(t0, t1, fps or n, grid, resolution)`: many frames tiled into one image, each labeled with its timestamp. The main way to see a long stretch cheaply.
+  - `zoom(t, region)`: a crop of one frame at full resolution (e.g. to read a plate or a dumbbell label).
+  - `submit_log(log)`: runs the validator (`schema/validate.py`) and returns its errors so the agent can fix them; the last valid log is the prediction.
+- **Trace.** Every step is logged to `runs/<run>/traces/<session_id>.jsonl`: the tool and its arguments, the frames and pixels returned, model tokens in and out, cost, and model / tool / overhead time. The trace is scored (§6.2 efficiency and strategy), not just stored.
+- **Budgets.** *Fixed-budget* runs stop the agent at a cost, step or time limit and score the last submitted log. *Free* runs let the agent decide when it's done and score accuracy and spend.
+- **Image memory.** Providers cap images per request, counting images from earlier turns (Sail: 6–20 depending on the model; Fireworks: 120). The harness therefore drops old images from the conversation and keeps the agent's text notes about them. The memory policy is part of the environment version and can be compared.
+- **Providers.** OpenAI-compatible clients for Sail and Fireworks behind one interface, reporting tokens, cost and timing for every call.
 
 ## 7. Data
 
@@ -222,8 +249,8 @@ The time between clips was idle time that was deliberately not recorded, so each
 3. **Structured, machine-readable output** in the §5.2 schema, the same schema the annotation tool exports, so scoring is automatic.
 4. **Abstain over guessing** on exercise and weight when they aren't recognizable (§6.2).
 5. **Reproducibility.** Fixed prompts, model versions, frame-sampling settings and random seeds are logged for every run.
-6. **Cost awareness.** ~35 min at 30 fps is ~62,000 frames, so agents must sample or select frames. Cost per session is a reported metric.
-7. **Privacy.** Gym footage may contain other people's faces and screens. Agree on handling before anything is shared outside the team or sent to third-party APIs.
+6. **Cost and time awareness.** ~35 min at 30 fps is ~62,000 frames, so agents must choose what to look at. Cost and wall-clock time per session are headline metrics (§6.2).
+7. **Privacy.** Gym footage may contain other people's faces and screens. All annotated sessions may be sent to the model providers we use (Sail, Fireworks); nothing is shared beyond that without agreement.
 
 ## 9. Repository layout and roadmap
 
@@ -261,10 +288,11 @@ workout-tracker/
 │   └── frontend/                  React + TypeScript (Vite)
 │
 ├── agents/                        the systems under test
-│   ├── common/                    video I/O, frame sampling, model clients, output validation
-│   ├── naive_vlm/                 baseline: sample frames evenly → one prompt
-│   ├── agentic/                   coarse pass, then zoom in with tools
-│   ├── hybrid/                    motion signal for reps + VLM for exercise and weight
+│   ├── env/                       the environment (§6.4): tools, trace, budgets, image-memory policy (versioned)
+│   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing per call
+│   ├── fixed_schedule/            baseline: the same tools on a fixed plan, one pass
+│   ├── tool_agent/                primary system: a VLM that decides which tools to call
+│   ├── hybrid/                    later: motion_signal tool for reps
 │   └── streaming/                 wrapper that feeds any agent chunks (≈ one block each) and keeps the past 2 blocks
 │
 ├── eval/
@@ -273,6 +301,7 @@ workout-tracker/
 │   ├── examples.py                worked scoring scenarios (tested, and drawn in docs/scoring.html)
 │   ├── baselines.py               trivial predictions (gt, all_rest, gt_segments_abstain) to sanity-check the scorer
 │   ├── exercise_families.json     exercise → family, for the lenient exercise metric
+│   ├── efficiency.py              trace (+ ground truth) → cost, time, turns, frames; set coverage, wasted looks
 │   ├── agreement.py               agreement between two human annotators
 │   └── run.py                     run agent × model × session, then score
 │
@@ -281,8 +310,9 @@ workout-tracker/
 │   └── <date>_<agent>_<model>/
 │       ├── config.yaml            exact settings + git commit
 │       ├── predictions/<session_id>.json
-│       ├── metrics.json
-│       └── logs/                  prompts, responses, token counts, cost
+│       ├── metrics.json           accuracy + efficiency + strategy
+│       ├── traces/<session_id>.jsonl   every step: tool call, images, tokens, cost, timing
+│       └── logs/                  full prompts and responses
 ├── docs/                          scoring.html (how scoring works) + the script that builds it
 ├── reports/                       analysis notebooks, figures, final write-up
 └── tests/                         scorer unit tests (hand-built cases with known answers)
@@ -300,10 +330,12 @@ Principles:
 1. **Restructure + annotator:** move to the layout above, rebuild the annotator, and write `data/annotations/guidelines.md`. ✅ Done.
 2. **Ground truth:** annotate both sessions, with a second annotator on part of one to measure agreement. Record and annotate more sessions as they come in (target: 10).
 3. **Scoring:** write `schema/` and `eval/` with unit tests, before any agent, so "good" is defined first. ✅ Done (v1).
-4. **Baseline:** build `agents/common` and the `naive_vlm` baseline, plus the first scored run.
-5. **Main agents:** add `agentic` and `hybrid`, then error analysis.
-6. **Streaming:** build the wrapper and compare offline vs. streaming.
-7. **Write-up:** ablations (frame rate, chunk size, model) and the final report.
+4. **Environment:** `agents/providers` (with a smoke test that measures tokens, cost and latency per image for each model), `agents/env` (tools, trace, budgets, image memory) and `eval/efficiency.py`.
+5. **Fixed-schedule baseline:** the first scored run, with accuracy, cost and time.
+6. **Tool agent:** the primary system; then oracle segmentation, tool ablations, backbone comparison, budget sweeps and repeats; error and strategy analysis.
+7. **Streaming:** build the wrapper and compare offline vs. streaming.
+8. **Reps (deferred):** `motion_signal` / hybrid rep counting.
+9. **Write-up:** accuracy vs. cost/time curves, ablations and the final report.
 
 ## 10. Decisions and open questions
 
@@ -330,10 +362,16 @@ Principles:
 - ✅ The headline timeline metric ignores setup (merged into rest): setup is annotated unevenly, and its use, reading the weight, is scored by the weight field. Three-label numbers stay as a diagnostic.
 - ✅ No dev/test split for now (nothing is trained): agents are developed and scored on all annotated sessions, and that is stated in the write-up. Sessions recorded later can become a held-out test set.
 - ✅ Python: `uv` + `pyproject.toml` at the repo root (the annotator backend keeps its own venv).
+- ✅ The primary system is a **tool-using agent** (§6.3, §6.4): it can't see every frame, so it picks what to look at with tools (frames, contact sheets, zooms) and should use them strategically.
+- ✅ **Both cost and wall-clock time** are headline metrics next to accuracy, with the timing protocol of §6.2. The trace of every run is scored for efficiency and strategy.
+- ✅ Rep counting is deferred: kept in the output and scorer, agents may abstain, not a focus for now.
+- ✅ Model providers: **Sail** (~$1,000 credits) and **Fireworks** (~$600). OpenAI-compatible APIs; candidate vision models include Kimi K3.1 Pro, DeepSeek V4.1 Flash and GLM-5.3-Flash (both providers), MiniMax M3.1 Flash and Ember-1 (Fireworks). Model ids are confirmed against each API before use.
+- ✅ All annotated sessions (including the Ray-Ban ones) may be sent to these providers.
 
 **Still open**
 
-- [ ] Which models and budgets are we comparing?
+- [ ] Which backbones go into the final comparison, and what budget values (cost / steps / time) the fixed-budget runs use. To be set after the provider smoke test measures cost per image.
+- [ ] Image-memory policy details: how many recent images to keep, and what the agent's text notes about dropped images look like.
 - [ ] How should supersets (alternating two exercises) be labeled?
 - [ ] Final metric set and the wrong-answer penalty for abstention scoring (after the simple first version).
 - [ ] Keep the name `data/raw_recorded_data/`, or shorten it to `data/raw/`?
