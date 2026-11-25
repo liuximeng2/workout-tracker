@@ -1,0 +1,19 @@
+# Tool-using agent, prompt v1, Kimi K3.1 Pro on Sail.
+name: kimi_k31_pro_v1
+policy: llm
+llm:
+  provider: sail
+  model: moonshotai/Kimi-K3.1-Pro
+  service_tier: asap        # timed runs pin Sail's tier
+  reasoning_effort: low
+  max_images: 12
+  max_tokens: 8000
+  stop_after_idle_turns: 2
+  prompt: system_v1.md
+budget:
+  usd: 1.0
+  steps: 40
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 4

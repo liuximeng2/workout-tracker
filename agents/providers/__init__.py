@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
+import openai
 from openai import OpenAI
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -59,7 +60,8 @@ def client(provider: str) -> OpenAI:
     key = os.environ.get(p.key_env)
     if not key:
         raise RuntimeError(f"{p.key_env} is not set (add it to .env at the repo root)")
-    return OpenAI(base_url=p.base_url, api_key=key, timeout=300, max_retries=2)
+    # Retries are done in chat() so every attempt and wait is recorded (wall-clock is a headline metric).
+    return OpenAI(base_url=p.base_url, api_key=key, timeout=300, max_retries=0)
 
 
 @cache
@@ -107,15 +109,54 @@ class ChatResult:
     tool_calls: list[dict[str, Any]] = field(default_factory=list)  # [{"id", "name", "arguments" (JSON string)}]
     reasoning: str | None = None           # reasoning text, if the provider returns it
     message: dict[str, Any] = field(default_factory=dict)  # assistant message to append to the conversation
+    attempts: list[dict[str, Any]] = field(default_factory=list)  # failed attempts before the answer
+    retry_wait_s: float = 0.0              # time spent in failed attempts and backoff (included in latency_s)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
+MAX_ATTEMPTS = 4
+RETRYABLE_STATUS = {408, 409, 429, 500, 502, 503, 504}
+
+
+def _retry_after(e: Exception) -> float | None:
+    headers = getattr(getattr(e, "response", None), "headers", None) or {}
+    try:
+        return float(headers.get("retry-after")) if headers.get("retry-after") else None
+    except ValueError:
+        return None
+
+
 def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> ChatResult:
+    """One chat completion. Retries capacity / server errors itself (up to MAX_ATTEMPTS), recording each
+    failed attempt and the waiting time; a timeout is not retried (it is the wall-clock hard stop)."""
     t0 = time.perf_counter()
-    resp = client(provider).chat.completions.create(model=model, messages=messages, **kwargs)
+    attempts: list[dict[str, Any]] = []
+    deadline = kwargs.get("timeout")
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        a0 = time.perf_counter()
+        try:
+            if deadline is not None:
+                kwargs["timeout"] = max(1.0, deadline - (a0 - t0))
+            resp = client(provider).chat.completions.create(model=model, messages=messages, **kwargs)
+            break
+        except openai.APITimeoutError:
+            raise
+        except (openai.APIConnectionError, openai.APIStatusError) as e:
+            status = getattr(e, "status_code", None)
+            retryable = isinstance(e, openai.APIConnectionError) or status in RETRYABLE_STATUS
+            wait = min(30.0, _retry_after(e) or 2.0 ** attempt)
+            attempts.append({"attempt": attempt, "status": status, "error": f"{type(e).__name__}: {str(e)[:300]}",
+                             "attempt_s": round(time.perf_counter() - a0, 3), "wait_s": wait if retryable else 0})
+            if not retryable or attempt == MAX_ATTEMPTS:
+                e.attempts = attempts  # type: ignore[attr-defined]
+                raise
+            if deadline is not None and (time.perf_counter() - t0) + wait >= deadline:
+                raise openai.APITimeoutError(request=e.request) from e  # type: ignore[arg-type]
+            time.sleep(wait)
     latency = time.perf_counter() - t0
+    retry_wait = (a0 - t0) if attempts else 0.0
     u = resp.usage.model_dump() if resp.usage else {}
     inp, out = u.get("prompt_tokens") or 0, u.get("completion_tokens") or 0
     reasoning = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
@@ -144,6 +185,7 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
         input_tokens=inp, output_tokens=out, reasoning_tokens=reasoning, latency_s=latency,
         cost_usd=cost, finish_reason=choice.finish_reason, raw_usage=u, cached_tokens=cached,
         tool_calls=calls, reasoning=reasoning_text if isinstance(reasoning_text, str) else None, message=message,
+        attempts=attempts, retry_wait_s=retry_wait,
     )
 
 

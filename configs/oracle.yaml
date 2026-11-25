@@ -1,0 +1,7 @@
+# Pipeline check only: copies the ground truth into the draft through the real tools (no viewing, no model).
+# Every accuracy metric must be perfect; anything less is a bug in the harness or the scorer.
+name: oracle
+policy: oracle
+sessions: all
+repeats: 1
+concurrency: 7
