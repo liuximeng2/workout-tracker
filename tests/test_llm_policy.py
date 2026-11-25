@@ -136,3 +136,17 @@ def test_memory_policy_drops_oldest_in_batches():
     assert mem.apply(msgs) == ["#1", "#2", "#3"]   # 7 > 6 -> keep 6 - 2 = 4
     assert mem.count(msgs) == 4
     assert msgs[0]["content"][0]["text"] == "[image #1 removed: frame 1]"
+
+
+@video
+def test_failed_model_call_counts_as_model_time(monkeypatch, tmp_path):
+    def boom(*a, **k):
+        raise RuntimeError("provider down")
+    monkeypatch.setattr(LP, "chat", boom)
+    monkeypatch.setattr(LP, "provider_max_images", lambda p, m: 120)
+    env = Environment("session_01", run_dir=tmp_path)
+    run_episode(env, _policy())
+    assert env.stop_reason == "model_error"
+    err = next(e for e in env.trace.events if e["kind"] == "model_error")
+    assert "provider down" in err["error"] and err["latency_s"] >= 0
+    assert env.meter.model_s >= err["latency_s"]
