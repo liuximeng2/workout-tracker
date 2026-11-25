@@ -52,7 +52,7 @@ The annotator uses ports 8010 (API) and 5180 (UI), so it can run alongside the f
 Python tooling uses [uv](https://docs.astral.sh/uv/): `uv sync` once, then:
 
 ```bash
-uv run pytest                                   # scorer unit tests
+uv run pytest                                   # all tests (no API calls)
 uv run python -m eval.baselines                 # sanity baselines -> runs/baseline_*/predictions
 uv run python -m eval.score --pred runs/baseline_all_rest/predictions --out runs/baseline_all_rest/metrics.json
 uv run python docs/build_scoring_doc.py         # rebuild docs/scoring.html after changing the scorer
@@ -60,15 +60,30 @@ uv run python docs/build_scoring_doc.py         # rebuild docs/scoring.html afte
 
 An agent writes one §5.2 workout log per session to `runs/<run>/predictions/<session_id>.json`. The scorer compares it with every annotation marked complete. Open [`docs/scoring.html`](docs/scoring.html) to see how each metric works, with worked examples.
 
-## Layout (so far)
+## Running agents
+
+API keys go in `.env` at the repo root (`FIREWORKS_API_KEY`, `SAIL_API_KEY`). One YAML per experiment in `configs/`:
+
+```bash
+uv run python -m eval.run configs/tool_agent_kimi_k3_v2.yaml            # all sessions -> runs/<ts>_<name>/
+uv run python -m eval.run configs/fixed_schedule_kimi_k3.yaml --sessions yt_aawbyS0vPhI_p1 --name check
+uv run python -m eval.summary                                           # one row per run: accuracy, cost, time
+open runs/<run>/rep1/viz/index.html                                     # trajectory viewer
+```
+
+How the environment, tools, budget and traces work: [`docs/environment.md`](docs/environment.md).
+
+## Layout
 
 ```
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
 pyproject.toml                 Python package (uv)
 schema/                        the §5.2 log format: JSON Schema, annotation -> log conversion, validation
-eval/                          scorer, sanity baselines, worked examples
-docs/                          scoring.html + its build script
-tests/                         scorer tests
+agents/                        environment (env/), providers, prompts, fixed-schedule baseline
+configs/                       one YAML per experiment
+eval/                          scorer, experiment runner, efficiency metrics, trajectory viewer
+docs/                          environment.md, harness_plan.md, scoring.html + its build script
+tests/                         unit tests (no API calls)
 runs/                          run outputs (not in git)
 data/
   scripts/                     build_session_manifest.py, add_youtube.py, make_proxies.py

@@ -81,3 +81,19 @@ def test_run_with_oracle_scores_perfectly(tmp_path):
     assert len(list((run_dir / "rep1" / "predictions").glob("*.json"))) == len(sessions)
     assert len(list((run_dir / "rep1" / "traces").glob("*.jsonl"))) == len(sessions)
     assert (run_dir / "config.yaml").exists()
+    viz = run_dir / "rep1" / "viz"
+    assert (viz / "index.html").exists() and len(list(viz.glob("*.html"))) == len(sessions) + 1
+    page = (viz / f"{sessions[0]}.html").read_text()
+    assert "Timeline and where it looked" in page and "<script>" in page
+
+
+def test_turns_group_tool_calls_under_their_model_call():
+    from eval.viz import turns_of
+    events = [{"kind": "tool_call", "name": "contact_sheet"},                       # scripted, before any model call
+              {"kind": "model_call", "turn": 1}, {"kind": "tool_call", "name": "add_set"},
+              {"kind": "memory", "dropped": ["#1"], "kept": 4},
+              {"kind": "model_call", "turn": 2}, {"kind": "model_error", "error": "x"}]
+    t = turns_of(events)
+    assert [x["n"] for x in t] == [0, 1, 2]
+    assert [c["name"] for c in t[0]["tools"]] == ["contact_sheet"] and t[0]["model"] is None
+    assert len(t[1]["tools"]) == 1 and len(t[1]["memory"]) == 1 and len(t[2]["errors"]) == 1

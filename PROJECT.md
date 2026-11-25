@@ -304,7 +304,8 @@ workout-tracker/
 │   ├── efficiency.py              trace (+ ground truth) → cost, time, turns, frames; set coverage, wasted looks
 │   ├── agreement.py               agreement between two human annotators                 [planned]
 │   ├── run.py                     run a config over sessions × repeats, then score
-│   └── summary.py                 one row per run: accuracy next to cost and time
+│   ├── summary.py                 one row per run: accuracy next to cost and time
+│   └── viz.py                     trajectory viewer: HTML pages per episode from traces + metrics
 │
 ├── configs/                       one YAML per experiment: agent, model, fps, chunk size, budget
 ├── runs/                          output of each run                           [not in git, except summaries]

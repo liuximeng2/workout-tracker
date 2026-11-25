@@ -172,12 +172,19 @@ image limit (Fireworks 120; Sail 20, fewer for some models); `LLMPolicy` caps `m
 ```
 uv run python -m eval.run configs/tool_agent_kimi_k3_v2.yaml [--sessions a,b] [--repeats N] [--name suffix]
 uv run python -m eval.summary
+uv run python -m eval.viz runs/<run>          # rebuild the trajectory pages (eval/run.py builds them too)
 ```
 
 A config names the policy (`llm`, `fixed_schedule`, `oracle`) and its settings, the budget, the tools, the
 sessions (`all` = every session with complete ground truth), repeats and concurrency. Output goes to
 `runs/<timestamp>_<name>/`: the resolved config with env version and git commit, per repeat the predictions,
 traces, images and metrics, and the headline numbers with their mean, min and max over repeats.
+
+**Trajectory viewer** (`eval/viz.py`): `runs/<run>/rep<k>/viz/index.html` lists the sessions; each session page
+shows the truth vs. the agent's final timeline with the exercise outcome per set, where the agent looked in
+every turn (contact-sheet frames, view_frame, zoom, over the true sets), model and tool time per turn, cached vs.
+uncached input tokens per turn (cache misses stand out), the set-by-set outcome table, and every turn's
+reasoning, tool calls, results and images. Static HTML; images are linked from `rep<k>/images/`.
 
 ## Tests
 

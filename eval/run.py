@@ -8,6 +8,7 @@ Output in runs/<YYYYmmdd_HHMMSS>_<name>/:
     rep<k>/traces/*.jsonl       episode traces
     rep<k>/images/<session>/    every image sent to the model
     rep<k>/metrics.json         accuracy (eval/score.py) + efficiency and strategy (eval/efficiency.py)
+    rep<k>/viz/index.html       trajectory viewer (eval/viz.py)
     metrics.json                headline numbers per repeat, and their mean / min / max
 
 Config (YAML):
@@ -41,6 +42,7 @@ from agents.env.environment import git_commit
 from agents.env.scripted import oracle_plan
 
 from . import efficiency as E
+from . import viz
 from .score import DEFAULT_GT, REPO_ROOT, load_ground_truth, score
 
 KNOWN_KEYS = {"name", "policy", "llm", "fixed_schedule", "budget", "tools", "sessions", "repeats", "concurrency",
@@ -138,7 +140,8 @@ def run(cfg: dict[str, Any], out_root: Path = REPO_ROOT / "runs") -> Path:
         agg[k] = {"mean": statistics.fmean(vals), "min": min(vals), "max": max(vals)} if vals else None
     (run_dir / "metrics.json").write_text(json.dumps({"config": meta, "repeats": reps, "aggregate": agg},
                                                      indent=2, default=str))
-    print(f"wrote {run_dir}")
+    viz.build(run_dir)
+    print(f"wrote {run_dir} (trajectories: {run_dir}/rep1/viz/index.html)")
     return run_dir
 
 
