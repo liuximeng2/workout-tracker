@@ -27,7 +27,6 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-import subprocess
 import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -38,6 +37,7 @@ from typing import Any
 import yaml
 
 from agents.env import ALL_TOOLS, ENV_VERSION, Budget, Environment, ScriptedPolicy, run_episode
+from agents.env.environment import git_commit
 from agents.env.scripted import oracle_plan
 
 from . import efficiency as E
@@ -75,14 +75,6 @@ def make_policy(cfg: dict[str, Any], gt_log: dict[str, Any]):
         p.name = "oracle"
         return p
     raise ValueError(f"unknown policy {kind!r}")
-
-
-def _git() -> str | None:
-    try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=REPO_ROOT,
-                              check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return None
 
 
 def run_session(cfg: dict[str, Any], sid: str, gt_log: dict[str, Any], rep_dir: Path) -> dict[str, Any]:
@@ -123,7 +115,7 @@ def run(cfg: dict[str, Any], out_root: Path = REPO_ROOT / "runs") -> Path:
         raise ValueError(f"no complete ground truth for {missing}")
     run_dir = out_root / f"{datetime.now():%Y%m%d_%H%M%S}_{cfg['name']}"
     run_dir.mkdir(parents=True)
-    meta = {**cfg, "sessions": sessions, "env_version": ENV_VERSION, "git_commit": _git(),
+    meta = {**cfg, "sessions": sessions, "env_version": ENV_VERSION, "git_commit": git_commit(),
             "started": datetime.now().isoformat(timespec="seconds")}
     (run_dir / "config.yaml").write_text(yaml.safe_dump(meta, sort_keys=False))
 

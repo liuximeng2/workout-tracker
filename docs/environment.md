@@ -158,7 +158,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_v1.md` is the plain version; `system_v2.md` adds a survey → refine → read strategy.
+`system_v2.md` is the tool agent's prompt (survey → refine → read); `fixed_schedule_v1.md` the baseline's.
 
 ## Providers
 

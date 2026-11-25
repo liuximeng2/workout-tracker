@@ -287,13 +287,13 @@ workout-tracker/
 │   ├── backend/                   FastAPI: sessions, annotations, taxonomy, export, video
 │   └── frontend/                  React + TypeScript (Vite)
 │
-├── agents/                        the systems under test
-│   ├── env/                       the environment (§6.4): tools, trace, budgets, image-memory policy (versioned)
-│   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing per call
-│   ├── fixed_schedule/            baseline: the same tools on a fixed plan, one pass
-│   ├── tool_agent/                primary system: a VLM that decides which tools to call
-│   ├── hybrid/                    later: motion_signal tool for reps
-│   └── streaming/                 wrapper that feeds any agent chunks (≈ one block each) and keeps the past 2 blocks
+├── agents/                        the systems under test (docs/environment.md)
+│   ├── env/                       the environment (§6.4): tools, draft log, budget, trace, image memory, LLM loop
+│   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing, retries
+│   ├── prompts/                   system prompt templates (system_v2.md: tool agent; fixed_schedule_v1.md)
+│   ├── fixed_schedule.py          baseline: contact sheets of the whole session at a fixed rate, one model call
+│   ├── hybrid/                    later: motion_signal tool for reps                                [planned]
+│   └── streaming/                 wrapper that feeds any agent chunks and keeps the past 2 blocks   [planned]
 │
 ├── eval/
 │   ├── metrics.py                 segmentation, set matching, reps, selective scoring
@@ -302,8 +302,9 @@ workout-tracker/
 │   ├── baselines.py               trivial predictions (gt, all_rest, gt_segments_abstain) to sanity-check the scorer
 │   ├── exercise_families.json     exercise → family, for the lenient exercise metric
 │   ├── efficiency.py              trace (+ ground truth) → cost, time, turns, frames; set coverage, wasted looks
-│   ├── agreement.py               agreement between two human annotators
-│   └── run.py                     run agent × model × session, then score
+│   ├── agreement.py               agreement between two human annotators                 [planned]
+│   ├── run.py                     run a config over sessions × repeats, then score
+│   └── summary.py                 one row per run: accuracy next to cost and time
 │
 ├── configs/                       one YAML per experiment: agent, model, fps, chunk size, budget
 ├── runs/                          output of each run                           [not in git, except summaries]

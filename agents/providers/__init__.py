@@ -72,17 +72,6 @@ def models(provider: str) -> dict[str, dict[str, Any]]:
     return {m.id: m.model_dump() for m in client(provider).models.list()}
 
 
-def vision_models(provider: str) -> list[str]:
-    out = []
-    for mid, d in models(provider).items():
-        if provider == "sail" and "image" in (d.get("input_modalities") or []):
-            out.append(mid)
-        if provider == "fireworks" and d.get("supports_image_input") and d.get("supports_chat") \
-                and d.get("kind") != "ROUTER":
-            out.append(mid)
-    return out
-
-
 def price(provider: str, model: str, tier: str = "asap") -> tuple[float, float] | None:
     """(input, output) USD per 1M tokens, or None if unknown."""
     if provider == "sail":

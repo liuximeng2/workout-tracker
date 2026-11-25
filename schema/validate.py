@@ -108,5 +108,3 @@ def validate_log(
     return issues
 
 
-def is_valid(issues: list[Issue]) -> bool:
-    return not any(i.level == "error" for i in issues)

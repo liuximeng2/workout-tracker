@@ -113,7 +113,7 @@ Notes from building it:
 - **Decoding cost** (on demand, M-series Mac): one frame ≈ 0.04 s, a 16-frame sheet ≈ 0.2 s, a 36-frame sheet ≈ 0.4 s, a zoom from the original video ≈ 0.1 s, all small next to a 5–10 s model call.
 - **Labels are in seconds** ("183.4s"), the unit every tool takes, so the agent never converts m:ss.
 
-**M2 done (ENV_VERSION 0.1.0).** `agents/env/llm_policy.py` (loop), `agents/env/memory.py` (image memory), `agents/prompts/system_v1.md`, `agents/env/compat_check.py`; `tests/test_llm_policy.py` (fake model: tool execution, images, memory, idle stop, hard stop).
+**M2 done (ENV_VERSION 0.1.0).** `agents/env/llm_policy.py` (loop), `agents/env/memory.py` (image memory), prompt v1 and a compatibility-check script (both since removed; v2 replaced v1); `tests/test_llm_policy.py` (fake model: tool execution, images, memory, idle stop, hard stop).
 
 Compatibility check (2026-11-24, `yt_aawbyS0vPhI_p1`, 500 s, 11 sets; budget 12 calls / $0.50 / 300 s; prompt v1, reasoning_effort low):
 

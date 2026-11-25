@@ -39,7 +39,7 @@ class LLMConfig:
     temperature: float | None = None
     service_tier: str | None = None        # Sail: asap | balanced (flex needs the batch API)
     stop_after_idle_turns: int | None = 2  # None: never stop on idle turns, send a reminder instead
-    prompt: str = "system_v1.md"
+    prompt: str = "system_v2.md"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

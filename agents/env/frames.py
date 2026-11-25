@@ -217,11 +217,6 @@ def _font(size: int) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def clock(t: float) -> str:
-    m, s = divmod(max(0.0, t), 60)
-    return f"{int(m)}:{s:04.1f}"
-
-
 def label(img: Image.Image, text: str) -> Image.Image:
     """Burn a label into the top-left corner (white on a dark box)."""
     img = img.copy()
@@ -246,12 +241,6 @@ def tile(images: list[Image.Image], cols: int, gap: int = 4) -> Image.Image:
     return sheet
 
 
-def contact_sheet(session_id: str, times: list[float], cols: int, tile_long_side: int) -> Image.Image:
-    """Frames at `times`, each labeled with its time, tiled row by row into one image."""
-    frames = proxy_frames(session_id, times)
-    return tile([label(resize_long_side(f, tile_long_side), clock(t)) for f, t in zip(frames, times)], cols)
-
-
 def to_jpeg(img: Image.Image, quality: int = 85) -> bytes:
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=quality)
@@ -261,7 +250,3 @@ def to_jpeg(img: Image.Image, quality: int = 85) -> bytes:
 def to_data_url(img: Image.Image, quality: int = 85) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(to_jpeg(img, quality)).decode()
 
-
-# kept for the smoke test
-def extract_frame(session_id: str, t: float) -> Image.Image:
-    return proxy_frame(session_id, t)

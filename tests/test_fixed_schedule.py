@@ -1,6 +1,5 @@
 """Fixed-schedule baseline with a fake model (no API calls): the schedule, one call with every sheet, retries."""
 
-import json
 from pathlib import Path
 
 import pytest

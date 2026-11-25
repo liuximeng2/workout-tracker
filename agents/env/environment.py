@@ -32,7 +32,7 @@ from .trace import Trace
 ENV_VERSION = "0.1.0"
 
 
-def _git_commit() -> str | None:
+def git_commit() -> str | None:
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                               cwd=F.REPO_ROOT, check=True).stdout.strip()
@@ -74,7 +74,7 @@ class Environment:
         self.meter.started = time.perf_counter()
         self.trace.started = self.meter.started
         self.trace.event("episode_start", session_id=self.session_id, env_version=ENV_VERSION,
-                         git_commit=_git_commit(), duration_s=self.duration, tools=list(self.tools),
+                         git_commit=git_commit(), duration_s=self.duration, tools=list(self.tools),
                          caps=CAPS, budget=self.meter.budget.to_dict(), config=config or {})
 
     def end(self, reason: str) -> dict[str, Any]:
