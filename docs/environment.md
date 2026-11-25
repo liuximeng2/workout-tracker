@@ -158,7 +158,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_v2.md` is the tool agent's prompt (survey → refine → read); `single_pass_v1.md` the baseline's.
+`system_v2.md` is the tool agent's prompt (survey → refine → read); `system_v3.md` adds what each lift looks like from the wearer's head, that the wearer is the lifter, a dense sheet only when set boundaries are unclear, and weight and reps as secondary; `single_pass_v1.md` is the baseline's.
 
 ## Providers
 
