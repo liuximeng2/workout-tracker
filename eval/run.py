@@ -18,7 +18,8 @@ Config (YAML):
     tools: [...]                # optional; default all tools
     sessions: all               # or a list of session ids
     repeats: 1
-    concurrency: 4              # episodes running at once
+    concurrency: 4              # episodes running at once (they share the CPU for decoding: use 1 when
+                                # tool time matters, e.g. the fixed-schedule baseline)
 """
 
 from __future__ import annotations

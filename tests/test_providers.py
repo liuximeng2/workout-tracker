@@ -77,3 +77,28 @@ def test_timeout_is_not_retried(patch):
     patch([openai.APITimeoutError(request=httpx.Request("POST", "http://x"))])
     with pytest.raises(openai.APITimeoutError):
         P.chat("fireworks", "m", [], timeout=5)
+
+
+class _CachedUsage:
+    def model_dump(self):
+        return {"prompt_tokens": 1_000_000, "completion_tokens": 100_000,
+                "prompt_tokens_details": {"cached_tokens": 400_000}}
+
+
+def _cached_resp():
+    r = _resp()
+    r.usage = _CachedUsage()
+    return r
+
+
+@pytest.mark.parametrize("model, expected", [
+    # kimi-k3: 600k fresh x $2 + 400k cached x $0.20 + 100k out x $10
+    ("accounts/fireworks/models/kimi-k3", 1.20 + 0.08 + 1.00),
+    # ember-1 has no cached price: all 1M input billed at $3, plus 100k x $15
+    ("accounts/fireworks/models/ember-1", 3.00 + 1.50),
+])
+def test_cost_bills_cached_tokens(monkeypatch, model, expected):
+    fake = FakeClient([_cached_resp()])
+    monkeypatch.setattr(P, "client", lambda provider: fake)
+    r = P.chat("fireworks", model, [])
+    assert r.cost_usd == pytest.approx(expected)

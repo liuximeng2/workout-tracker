@@ -33,7 +33,8 @@ agents/env/
   trace.py         JSONL trace + saved images
   memory.py        image-memory policy                      (M2)
   llm_policy.py    tool-calling loop                        (M2)
-  scripted.py      ScriptedPolicy, fixed-schedule baseline  (M1 / M4)
+  scripted.py      ScriptedPolicy, oracle plan               (M1)
+agents/fixed_schedule.py  fixed-schedule baseline         (M4)
 agents/prompts/    system prompt template (M2)
 eval/run.py        config × sessions × repeats → predictions, traces, metrics (M3)
 eval/efficiency.py trace (+ ground truth) → efficiency and strategy metrics (M3)
@@ -124,3 +125,22 @@ Compatibility check (2026-11-24, `yt_aawbyS0vPhI_p1`, 500 s, 11 sets; budget 12 
 | DeepSeek V4.1 Flash ultrafast (Fireworks) | finished | 12 | price unknown | 39 s | 4 | 44 % | 40 % | |
 
 All four handle native tool calls with images returned in a user message, parallel tool calls, and the image-memory stubs; no tool or API errors. Quality is an agent/prompt question (M5), not a harness one.
+
+**M3 done.** `eval/run.py` (config × sessions × repeats → `runs/<ts>_<name>/`), `eval/efficiency.py`, `eval/summary.py`, `configs/`; `tests/test_efficiency_run.py` (hand-built trace, oracle run over all sessions scores 1.0).
+
+Notes:
+- **Retries are ours** (`agents/providers`, max_retries=0 on the client): up to 4 attempts on 408/409/429/5xx, Retry-After honoured, every attempt and wait recorded on the model call. Each attempt only gets the wall-clock left, so the hard stop holds; a failed call counts as model time.
+- **Sail was unreliable on 2026-11-24** (one Kimi K3.1 Pro call 274 s, then a 504 after ~750 s). Timed runs use Fireworks for now.
+
+**M4 done.** `agents/fixed_schedule.py` (`FixedSchedulePolicy`), `agents/prompts/fixed_schedule_v1.md`, `configs/fixed_schedule_kimi_k3.yaml`; `tests/test_fixed_schedule.py`. The model and tool-call plumbing is shared with `LLMPolicy` (`model_call`, `run_tool_calls`, `image_parts` in `llm_policy.py`).
+
+First fully scored run (2026-11-24, Kimi K3 on Fireworks, 0.5 fps, 6×6 sheets of 320 px tiles = 7–32 images per session, reasoning_effort low, concurrency 1): `runs/20261124_231502_fixed_schedule_kimi_k3`.
+
+| Label acc. | Set F1 | Exercise sel. | Weight sel. | Log acc. | $/session | Median wall | Input tokens/session |
+|---|---|---|---|---|---|---|---|
+| 72 % | 37 % | −0.26 | −0.45 | 0 % | $0.168 | 64 s | 22k–111k (~3.1k per sheet) |
+
+- **Works on the Ray-Ban session with a clear structure** (session_01: 13/13 sets matched, set F1 92 %), weak elsewhere: sets are found roughly but the boundaries are often placed on the walk-around next to the set (session_02 squats: 150–180 s predicted for 76–145 s). One frame every 2 s doesn't separate a squat from walking around.
+- **Exercise names are often confidently wrong** (leg_curl → chest_press_machine, decline_bench_press → leg_press), and weights are guessed despite the prompt (selective −0.45): the baseline shows why the agent needs to look closer and to abstain.
+- **Decode contention.** With 4 episodes at once, ~1,000 single-frame ffmpeg calls per session pushed tool time to ~150 s (wall 195–225 s); alone a session decodes in ~16 s. ffmpeg processes are now capped process-wide (`FFMPEG_SLOTS` = cores) and timed decode-heavy runs use concurrency 1.
+

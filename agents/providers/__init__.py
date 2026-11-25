@@ -43,14 +43,16 @@ MAX_IMAGES = {
     ("sail", "zai-org/GLM-5.3-Flash"): 8,
 }
 
-# Fireworks doesn't report prices through its API; USD per 1M tokens (input, output) from the model
-# library pages, 2026-11-24. Sail prices are read from GET /v1/models.
+# Fireworks doesn't report prices through its API; USD per 1M tokens (input, cached input, output) from the
+# model library pages, 2026-11-24 (cached None = billed at the input price). Sail prices come from GET /v1/models.
 FIREWORKS_PRICES = {
-    "accounts/fireworks/models/glm-5p3-flash": (0.15, 0.50),
-    "accounts/fireworks/models/deepseek-v4p1-flash": (0.30, 1.20),
-    "accounts/fireworks/models/deepseek-v4p1-flash-1017": (0.30, 1.20),
-    "accounts/fireworks/models/minimax-m3p1-flash": (0.15, 0.60),
-    "accounts/fireworks/models/ember-1": (3.00, 15.00),
+    "accounts/fireworks/models/kimi-k3": (2.00, 0.20, 10.00),
+    "accounts/fireworks/models/qwen3p8-max": (2.00, 0.25, 6.00),  # cached quoted as ~0.22-0.25; upper end
+    "accounts/fireworks/models/glm-5p3-flash": (0.15, 0.03, 0.50),
+    "accounts/fireworks/models/deepseek-v4p1-flash": (0.30, 0.006, 1.20),
+    "accounts/fireworks/models/deepseek-v4p1-flash-1017": (0.30, 0.006, 1.20),
+    "accounts/fireworks/models/minimax-m3p1-flash": (0.15, None, 0.60),
+    "accounts/fireworks/models/ember-1": (3.00, None, 15.00),
 }
 
 
@@ -86,7 +88,8 @@ def price(provider: str, model: str, tier: str = "asap") -> tuple[float, float] 
     if provider == "sail":
         p = (models("sail").get(model, {}).get("pricing_usd_per_million_tokens") or {}).get(tier)
         return (p["input"], p["output"]) if p else None
-    return FIREWORKS_PRICES.get(model)
+    p = FIREWORKS_PRICES.get(model)
+    return (p[0], p[2]) if p else None
 
 
 def max_images(provider: str, model: str) -> int:
@@ -178,7 +181,7 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
         cost = None
     else:
         cached_price = _cached_price(provider, model, kwargs.get("service_tier") or "asap")
-        billed_cached = cached or 0 if cached_price is not None else 0
+        billed_cached = (cached or 0) if cached_price is not None else 0
         cost = ((inp - billed_cached) * pr[0] + billed_cached * (cached_price or 0) + out * pr[1]) / 1e6
     return ChatResult(
         provider=provider, model=model, text=msg.content or "",
@@ -190,7 +193,10 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
 
 
 def _cached_price(provider: str, model: str, tier: str) -> float | None:
-    """USD per 1M cached input tokens (Sail reports it); None = cached tokens billed at the input price."""
+    """USD per 1M cached input tokens; None = cached tokens billed at the input price."""
+    if provider == "fireworks":
+        p = FIREWORKS_PRICES.get(model)
+        return p[1] if p else None
     if provider != "sail":
         return None
     p = (models("sail").get(model, {}).get("pricing_usd_per_million_tokens") or {}).get(tier) or {}
