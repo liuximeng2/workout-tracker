@@ -29,7 +29,7 @@ from .draft import DraftLog, ToolError
 from .tools import ALL_TOOLS, CAPS, IMPLEMENTATIONS, ToolImage, ToolResult, openai_tools
 from .trace import Trace
 
-ENV_VERSION = "0.1.0"
+ENV_VERSION = "0.2.0"  # 0.2.0: optional motion marks on contact sheets
 
 
 def git_commit() -> str | None:
@@ -48,6 +48,7 @@ class Environment:
         run_dir: Path | None = None,
         tools: tuple[str, ...] | list[str] = ALL_TOOLS,
         vocabulary: frozenset[str] | None = None,
+        motion_marks: bool = False,
     ) -> None:
         unknown = [t for t in tools if t not in IMPLEMENTATIONS]
         if unknown:
@@ -59,6 +60,7 @@ class Environment:
         self.frame_size = (r - l, b - t)  # picture size of proxy frames (padding removed)
         self.vocabulary = vocabulary if vocabulary is not None else default_vocabulary()
         self.tools = tuple(tools)
+        self.motion_marks = motion_marks  # draw camera-motion marks on contact sheets (motion.py)
         self.draft = DraftLog(self.duration, self.vocabulary)
         self.notes = ""
         self.meter = Meter(budget or Budget())
@@ -75,7 +77,8 @@ class Environment:
         self.trace.started = self.meter.started
         self.trace.event("episode_start", session_id=self.session_id, env_version=ENV_VERSION,
                          git_commit=git_commit(), duration_s=self.duration, tools=list(self.tools),
-                         caps=CAPS, budget=self.meter.budget.to_dict(), config=config or {})
+                         caps=CAPS, motion_marks=self.motion_marks, budget=self.meter.budget.to_dict(),
+                         config=config or {})
 
     def end(self, reason: str) -> dict[str, Any]:
         self.stop_reason = reason

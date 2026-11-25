@@ -17,6 +17,7 @@ agents/env/
   budget.py        Budget (limits) and Meter (what was spent)
   trace.py         JSONL trace + saved images
   memory.py        image memory policy for LLM conversations
+  motion.py        camera-motion marks for contact sheets (optional)
   llm_policy.py    LLMPolicy (tool-calling loop) and helpers shared with other LLM policies
   scripted.py      ScriptedPolicy, oracle plan, run_episode
 agents/single_pass.py      SinglePassPolicy (the baseline: whole session as contact sheets, one model call)
@@ -76,6 +77,12 @@ returns `Error: ...` as its text (the agent can fix it and try again); it never 
 - **Fields** use `null` for "the video doesn't show it"; abstaining scores 0, a wrong value −1. Exercise
   must be an exact vocabulary name. Weight in lb: `per_side_lb` for barbell / EZ bar / Smith machine (plates
   on one side), otherwise `weight_lb` (one dumbbell; the stack or display value).
+- **Motion marks** (optional, `Environment(..., motion_marks=True)` or `motion_marks: true` in a run config):
+  every contact-sheet tile gets an arrow for how the camera (the wearer's head) moved during the tile's time
+  (blue up, orange down, violet sideways, green double arrow = moved and came back, ring = still), and the
+  tool result explains them. Measured, not guessed: the proxy is decoded at 10 fps at 180 px, frames are
+  aligned by phase correlation, slow drift is removed (`motion.py`). A squat set shows as a regular
+  up/down alternation although the bar is out of view. Costs about 0.5 s per sheet; image size unchanged.
 - Pick a subset with `Environment(..., tools=[...])` or `tools:` in a run config. `VIEWING`, `LOGGING` and
   `ALL_TOOLS` are exported. Specs for the model: `env.tool_specs()`.
 
@@ -158,7 +165,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_v2.md` is the tool agent's prompt (survey → refine → read); `system_v3.md` adds what each lift looks like from the wearer's head, that the wearer is the lifter, a dense sheet only when set boundaries are unclear, and weight and reps as secondary; `single_pass_v1.md` is the baseline's.
+`system_v2.md` is the tool agent's prompt (survey → refine → read); `system_progressive_v1.md` replaces the survey with a window-by-window sweep and `system_progressive_motion_v1.md` adds how to read motion marks; `system_v3.md` adds what each lift looks like from the wearer's head, that the wearer is the lifter, a dense sheet only when set boundaries are unclear, and weight and reps as secondary; `single_pass_v1.md` is the baseline's.
 
 ## Providers
 
