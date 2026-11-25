@@ -144,3 +144,17 @@ First fully scored run (2026-11-24, Kimi K3 on Fireworks, 0.5 fps, 6×6 sheets o
 - **Exercise names are often confidently wrong** (leg_curl → chest_press_machine, decline_bench_press → leg_press), and weights are guessed despite the prompt (selective −0.45): the baseline shows why the agent needs to look closer and to abstain.
 - **Decode contention.** With 4 episodes at once, ~1,000 single-frame ffmpeg calls per session pushed tool time to ~150 s (wall 195–225 s); alone a session decodes in ~16 s. ffmpeg processes are now capped process-wide (`FFMPEG_SLOTS` = cores) and timed decode-heavy runs use concurrency 1.
 
+
+**M5 done.** `agents/prompts/system_v2.md` (survey → refine → read), `configs/tool_agent_kimi_k3_v2.yaml`, `docs/environment.md` (the reference for writing agents). Run 2026-11-24, Kimi K3 on Fireworks, budget $1 / 40 calls / 600 s per session, concurrency 1: `runs/20261124_233808_tool_agent_kimi_k3_v2`.
+
+| System | Label acc. | Set F1 | Exercise sel. | Weight sel. | $/session | Median wall | Calls | Frames |
+|---|---|---|---|---|---|---|---|---|
+| Fixed schedule (M4) | 72 % | 37 % | −0.26 | −0.45 | $0.17 | 64 s | 1 | 808 |
+| Tool agent v2 (M5) | 76 % | **51 %** | −0.35 | **−0.12** | $0.33 | 194 s | 13 | 743 |
+
+- **Finding sets improved** (set F1 37 → 51 %; session_01 96 %, yt_8WUpBmG8iXM 31 → 69 %) with fewer frames than the baseline; all 7 episodes called `finish` within budget. Weights are now mostly left null (selective −0.45 → −0.12); 21 zooms in total.
+- **It costs 2× and takes 3× the wall-clock**, nearly all model time (13 calls/session, 4–22 s each). Prompt caching covers 60–75 % of input tokens; each image-memory drop changes the prefix and the next call is a full-price miss (2–3× a normal turn).
+- **Exercise naming is the main failure** (14 right, 31 wrong, 4 null of 49 matched sets), and the errors are about reading the first-person view, not the tools: bench press (lying under the bar, camera at the ceiling) logged 10× as hanging_leg_raise; dip → pec_deck, leg_curl → chest_press_machine, decline_bench_press → lat_pulldown. The model commits to an exercise instead of abstaining.
+- **Missed sets in long, dense sessions** (yt_aawbyS0vPhI_p2: 15 predicted for 28 true; yt_CsV0JXqydQo_p2: 8 for 16): the survey at ~8 s per frame misses short sets, and the agent doesn't come back to check gaps.
+
+Next levers: egocentric cues per exercise in the prompt (what the camera sees on a bench, under a bar, on a machine), a stronger "null unless sure" rule for exercise, a gap-check pass before `finish`, and a memory policy that drops less often (fewer cache misses).
