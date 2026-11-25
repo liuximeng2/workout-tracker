@@ -196,7 +196,7 @@ Notes:
 ### 6.3 Systems and comparison design
 
 - **Primary system: the tool-using agent** (`agents/tool_agent/`). A VLM that calls the tools of §6.4 in a loop: typically a coarse pass with contact sheets to find the sets, then single frames or zooms where the exercise or weight needs a closer look (often in `setup`), then `submit_log`. Its strategy is up to the model and the prompt.
-- **Fixed-schedule baseline** (`agents/fixed_schedule/`). The same tools on a fixed plan with no decisions, e.g. contact sheets of the whole session at 0.5 fps and one pass to write the log. The tool agent has to beat it on accuracy at equal cost/time, or on cost/time at equal accuracy; otherwise its strategy adds nothing.
+- **Single-pass baseline** (`agents/single_pass.py`). The same tools on a fixed plan with no decisions, e.g. contact sheets of the whole session at 0.5 fps and one pass to write the log. The tool agent has to beat it on accuracy at equal cost/time, or on cost/time at equal accuracy; otherwise its strategy adds nothing.
 - **Oracle-segmentation runs.** The agent is given the true set boundaries, which isolates *reading a set* (exercise, weight) from *finding sets*.
 - **Tool ablations.** Remove one tool (e.g. contact sheets, or high-resolution frames) and measure the change in accuracy and cost/time.
 - **Backbone comparison.** Different VLMs under the same tools, prompt and budget (§10: Sail and Fireworks models).
@@ -290,8 +290,8 @@ workout-tracker/
 ├── agents/                        the systems under test (docs/environment.md)
 │   ├── env/                       the environment (§6.4): tools, draft log, budget, trace, image memory, LLM loop
 │   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing, retries
-│   ├── prompts/                   system prompt templates (system_v2.md: tool agent; fixed_schedule_v1.md)
-│   ├── fixed_schedule.py          baseline: contact sheets of the whole session at a fixed rate, one model call
+│   ├── prompts/                   system prompt templates (system_v2.md: tool agent; single_pass_v1.md)
+│   ├── single_pass.py             baseline: the whole session as contact sheets in one model call
 │   ├── hybrid/                    later: motion_signal tool for reps                                [planned]
 │   └── streaming/                 wrapper that feeds any agent chunks and keeps the past 2 blocks   [planned]
 │
@@ -333,7 +333,7 @@ Principles:
 2. **Ground truth:** annotate both sessions, with a second annotator on part of one to measure agreement. Record and annotate more sessions as they come in (target: 10).
 3. **Scoring:** write `schema/` and `eval/` with unit tests, before any agent, so "good" is defined first. ✅ Done (v1).
 4. **Environment:** `agents/providers` (with a smoke test that measures tokens, cost and latency per image for each model), `agents/env` (tools, trace, budgets, image memory) and `eval/efficiency.py`.
-5. **Fixed-schedule baseline:** the first scored run, with accuracy, cost and time.
+5. **Single-pass baseline:** the first scored run, with accuracy, cost and time.
 6. **Tool agent:** the primary system; then oracle segmentation, tool ablations, backbone comparison, budget sweeps and repeats; error and strategy analysis.
 7. **Streaming:** build the wrapper and compare offline vs. streaming.
 8. **Reps (deferred):** `motion_signal` / hybrid rep counting.

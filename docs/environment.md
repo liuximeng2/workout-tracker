@@ -19,7 +19,7 @@ agents/env/
   memory.py        image memory policy for LLM conversations
   llm_policy.py    LLMPolicy (tool-calling loop) and helpers shared with other LLM policies
   scripted.py      ScriptedPolicy, oracle plan, run_episode
-agents/fixed_schedule.py   FixedSchedulePolicy (the no-strategy baseline)
+agents/single_pass.py      SinglePassPolicy (the baseline: whole session as contact sheets, one model call)
 agents/prompts/            system prompt templates
 ```
 
@@ -147,7 +147,7 @@ A policy is any object with `name` and `run(env) -> stop_reason`.
   older ones are replaced by their caption (`memory.py`), dropped `drop_batch` at a time. Config:
   `LLMConfig(provider, model, max_images, drop_batch, max_tokens, reasoning_effort, temperature,
   service_tier, stop_after_idle_turns, prompt)`.
-- **`FixedSchedulePolicy`** (`agents/fixed_schedule.py`): contact sheets of the whole session at a fixed
+- **`SinglePassPolicy`** (`agents/single_pass.py`): contact sheets of the whole session at a fixed
   rate, all sent in one model call; the model writes the log with the logging tools.
 - **`ScriptedPolicy`** (`scripted.py`): a fixed list of tool-call turns. `oracle_plan(gt_log)` copies the
   ground truth, for testing the pipeline only.
@@ -158,7 +158,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_v2.md` is the tool agent's prompt (survey → refine → read); `fixed_schedule_v1.md` the baseline's.
+`system_v2.md` is the tool agent's prompt (survey → refine → read); `single_pass_v1.md` the baseline's.
 
 ## Providers
 
@@ -175,7 +175,7 @@ uv run python -m eval.summary
 uv run python -m eval.viz runs/<run>          # rebuild the trajectory pages (eval/run.py builds them too)
 ```
 
-A config names the policy (`llm`, `fixed_schedule`, `oracle`) and its settings, the budget, the tools, the
+A config names the policy (`llm`, `single_pass`, `oracle`) and its settings, the budget, the tools, the
 sessions (`all` = every session with complete ground truth), repeats and concurrency. Output goes to
 `runs/<timestamp>_<name>/`: the resolved config with env version and git commit, per repeat the predictions,
 traces, images and metrics, and the headline numbers with their mean, min and max over repeats.
@@ -189,6 +189,6 @@ reasoning, tool calls, results and images. Static HTML; images are linked from `
 ## Tests
 
 `uv run pytest`: environment and tools (`test_env.py`), the LLM loop with a fake model
-(`test_llm_policy.py`), the baseline (`test_fixed_schedule.py`), runner and metrics
+(`test_llm_policy.py`), the baseline (`test_single_pass.py`), runner and metrics
 (`test_efficiency_run.py`), provider retries and cost (`test_providers.py`), scoring. No test calls an API;
 tests that need videos are skipped when `data/proxies/` is missing.

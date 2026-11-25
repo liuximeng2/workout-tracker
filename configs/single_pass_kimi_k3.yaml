@@ -1,7 +1,7 @@
-# Fixed-schedule baseline (M4): contact sheets of the whole session at 0.5 fps, one model call writes the log.
-name: fixed_schedule_kimi_k3
-policy: fixed_schedule
-fixed_schedule:
+# Single-pass baseline (M4): contact sheets of the whole session at 0.5 fps, one model call writes the log.
+name: single_pass_kimi_k3
+policy: single_pass
+single_pass:
   provider: fireworks
   model: accounts/fireworks/models/kimi-k3
   fps: 0.5

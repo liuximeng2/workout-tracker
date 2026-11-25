@@ -1,4 +1,4 @@
-"""Scripted policies: a fixed plan of tool calls, no decisions. Used for tests and the fixed-schedule baseline.
+"""Scripted policies: a fixed plan of tool calls, no decisions. Used for tests and the single-pass baseline.
 
 A plan is a list of turns; each turn is a list of (tool, args) calls that run concurrently.
 """

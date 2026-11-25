@@ -13,14 +13,14 @@ Output in runs/<YYYYmmdd_HHMMSS>_<name>/:
 
 Config (YAML):
     name: kimi_k3_v1
-    policy: llm                 # llm | fixed_schedule | oracle (testing only: copies the ground truth)
+    policy: llm                 # llm | single_pass | oracle (testing only: copies the ground truth)
     llm: {provider: fireworks, model: accounts/fireworks/models/kimi-k3, reasoning_effort: low, max_images: 12}
     budget: {usd: 1.0, steps: 40, wall_s: 600}     # any subset; omit for a free run
     tools: [...]                # optional; default all tools
     sessions: all               # or a list of session ids
     repeats: 1
     concurrency: 4              # episodes running at once (they share the CPU for decoding: use 1 when
-                                # tool time matters, e.g. the fixed-schedule baseline)
+                                # tool time matters, e.g. the single-pass baseline)
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ from . import efficiency as E
 from . import viz
 from .score import DEFAULT_GT, REPO_ROOT, load_ground_truth, score
 
-KNOWN_KEYS = {"name", "policy", "llm", "fixed_schedule", "budget", "tools", "sessions", "repeats", "concurrency",
+KNOWN_KEYS = {"name", "policy", "llm", "single_pass", "budget", "tools", "sessions", "repeats", "concurrency",
               "description"}
 
 
@@ -69,9 +69,9 @@ def make_policy(cfg: dict[str, Any], gt_log: dict[str, Any]):
     if kind == "llm":
         from agents.env.llm_policy import LLMConfig, LLMPolicy
         return LLMPolicy(LLMConfig(**cfg["llm"]))
-    if kind == "fixed_schedule":
-        from agents.fixed_schedule import FixedSchedulePolicy
-        return FixedSchedulePolicy(**(cfg.get("fixed_schedule") or {}))
+    if kind == "single_pass":
+        from agents.single_pass import SinglePassPolicy
+        return SinglePassPolicy(**(cfg.get("single_pass") or {}))
     if kind == "oracle":
         p = ScriptedPolicy(oracle_plan(gt_log))
         p.name = "oracle"

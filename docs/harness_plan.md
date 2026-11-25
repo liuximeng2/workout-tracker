@@ -20,7 +20,7 @@ The environment every agent in this project runs in (PROJECT.md §6.3, §6.4). D
 ## Architecture
 
 - **Environment** (`agents/env/`): one session, the tools, the draft log, notes, budget and trace. Model-agnostic.
-- **Policy**: acts through the environment. `LLMPolicy` is the tool-calling loop. `ScriptedPolicy` is a fixed plan of tool calls, used for the fixed-schedule baseline and for tests without API calls.
+- **Policy**: acts through the environment. `LLMPolicy` is the tool-calling loop. `ScriptedPolicy` is a fixed plan of tool calls, used for the single-pass baseline and for tests without API calls.
 - Streaming (later) is an environment setting (`visible_until`) that limits what the tools can show.
 
 ```
@@ -34,7 +34,7 @@ agents/env/
   memory.py        image-memory policy                      (M2)
   llm_policy.py    tool-calling loop                        (M2)
   scripted.py      ScriptedPolicy, oracle plan               (M1)
-agents/fixed_schedule.py  fixed-schedule baseline         (M4)
+agents/single_pass.py single-pass baseline (M4)
 agents/prompts/    system prompt template (M2)
 eval/run.py        config × sessions × repeats → predictions, traces, metrics (M3)
 eval/efficiency.py trace (+ ground truth) → efficiency and strategy metrics (M3)
@@ -99,7 +99,7 @@ loop:
 | M1 | Environment core: on-demand frames, viewing tools, draft log + notes, state block, budget, trace, `ScriptedPolicy` | tests pass without API calls; a scripted episode gives a valid log and trace |
 | M2 | `LLMPolicy`: tool calling, parallel tools, images in user messages, memory policy, hard stops | short real episodes on Kimi K3 (Fireworks), Kimi K3.1 Pro (Sail), Ember-1, DeepSeek ultrafast; compatibility table |
 | M3 | `eval/run.py`, configs, `eval/efficiency.py`, merged metrics + summary | efficiency metrics tested on hand-built traces |
-| M4 | Fixed-schedule baseline (scripted: contact sheets of the whole session at 0.5 fps, then one model call writes the log) | first fully scored run on all 7 sessions |
+| M4 | Single-pass baseline (scripted: contact sheets of the whole session at 0.5 fps, then one model call writes the log) | first fully scored run on all 7 sessions |
 | M5 | First real agent (simple prompt), `docs/environment.md` | scored and compared with M4 |
 
 ## Status
@@ -132,7 +132,7 @@ Notes:
 - **Retries are ours** (`agents/providers`, max_retries=0 on the client): up to 4 attempts on 408/409/429/5xx, Retry-After honoured, every attempt and wait recorded on the model call. Each attempt only gets the wall-clock left, so the hard stop holds; a failed call counts as model time.
 - **Sail was unreliable on 2026-11-24** (one Kimi K3.1 Pro call 274 s, then a 504 after ~750 s). Timed runs use Fireworks for now.
 
-**M4 done.** `agents/fixed_schedule.py` (`FixedSchedulePolicy`), `agents/prompts/fixed_schedule_v1.md`, `configs/fixed_schedule_kimi_k3.yaml`; `tests/test_fixed_schedule.py`. The model and tool-call plumbing is shared with `LLMPolicy` (`model_call`, `run_tool_calls`, `image_parts` in `llm_policy.py`).
+**M4 done.** `agents/single_pass.py` (`SinglePassPolicy`), `agents/prompts/single_pass_v1.md`, `configs/single_pass_kimi_k3.yaml`; `tests/test_single_pass.py`. The model and tool-call plumbing is shared with `LLMPolicy` (`model_call`, `run_tool_calls`, `image_parts` in `llm_policy.py`).
 
 First fully scored run (2026-11-24, Kimi K3 on Fireworks, 0.5 fps, 6×6 sheets of 320 px tiles = 7–32 images per session, reasoning_effort low, concurrency 1): `runs/20261124_231502_fixed_schedule_kimi_k3`.
 
@@ -149,7 +149,7 @@ First fully scored run (2026-11-24, Kimi K3 on Fireworks, 0.5 fps, 6×6 sheets o
 
 | System | Label acc. | Set F1 | Exercise sel. | Weight sel. | $/session | Median wall | Calls | Frames |
 |---|---|---|---|---|---|---|---|---|
-| Fixed schedule (M4) | 72 % | 37 % | −0.26 | −0.45 | $0.17 | 64 s | 1 | 808 |
+| Single pass (M4) | 72 % | 37 % | −0.26 | −0.45 | $0.17 | 64 s | 1 | 808 |
 | Tool agent v2 (M5) | 76 % | **51 %** | −0.35 | **−0.12** | $0.33 | 194 s | 13 | 743 |
 
 - **Finding sets improved** (set F1 37 → 51 %; session_01 96 %, yt_8WUpBmG8iXM 31 → 69 %) with fewer frames than the baseline; all 7 episodes called `finish` within budget. Weights are now mostly left null (selective −0.45 → −0.12); 21 zooms in total.

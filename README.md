@@ -66,7 +66,7 @@ API keys go in `.env` at the repo root (`FIREWORKS_API_KEY`, `SAIL_API_KEY`). On
 
 ```bash
 uv run python -m eval.run configs/tool_agent_kimi_k3_v2.yaml            # all sessions -> runs/<ts>_<name>/
-uv run python -m eval.run configs/fixed_schedule_kimi_k3.yaml --sessions yt_aawbyS0vPhI_p1 --name check
+uv run python -m eval.run configs/single_pass_kimi_k3.yaml --sessions yt_aawbyS0vPhI_p1 --name check
 uv run python -m eval.summary                                           # one row per run: accuracy, cost, time
 open runs/<run>/rep1/viz/index.html                                     # trajectory viewer
 ```
@@ -79,7 +79,7 @@ How the environment, tools, budget and traces work: [`docs/environment.md`](docs
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
 pyproject.toml                 Python package (uv)
 schema/                        the §5.2 log format: JSON Schema, annotation -> log conversion, validation
-agents/                        environment (env/), providers, prompts, fixed-schedule baseline
+agents/                        environment (env/), providers, prompts, single-pass baseline
 configs/                       one YAML per experiment
 eval/                          scorer, experiment runner, efficiency metrics, trajectory viewer
 docs/                          environment.md, harness_plan.md, scoring.html + its build script

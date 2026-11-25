@@ -1,7 +1,7 @@
-"""Fixed-schedule baseline (PROJECT.md §6.3): no viewing decisions. The policy shows the model contact
+"""Single-pass baseline (PROJECT.md §6.3): no viewing decisions. The policy shows the model contact
 sheets of the whole session at a fixed rate, and the model writes the log with the logging tools.
 
-    policy = FixedSchedulePolicy(provider="fireworks", model="accounts/fireworks/models/kimi-k3", fps=0.5)
+    policy = SinglePassPolicy(provider="fireworks", model="accounts/fireworks/models/kimi-k3", fps=0.5)
 
 Turn 1: every sheet + the logging tools -> add_set / label_range calls. If some calls fail (overlaps, bad
 values), the errors go back to the model for up to `log_turns - 1` more turns. It's the reference point
@@ -21,7 +21,7 @@ from agents.providers import max_images as provider_max_images
 
 
 @dataclass
-class FixedSchedulePolicy:
+class SinglePassPolicy:
     provider: str
     model: str
     fps: float = 0.5                 # frames per second of session time
@@ -33,9 +33,9 @@ class FixedSchedulePolicy:
     reasoning_effort: str | None = "low"
     temperature: float | None = None
     service_tier: str | None = None
-    prompt: str = "fixed_schedule_v1.md"
+    prompt: str = "single_pass_v1.md"
 
-    name = "fixed_schedule"
+    name = "single_pass"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

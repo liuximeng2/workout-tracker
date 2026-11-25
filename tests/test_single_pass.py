@@ -1,11 +1,11 @@
-"""Fixed-schedule baseline with a fake model (no API calls): the schedule, one call with every sheet, retries."""
+"""Single-pass baseline with a fake model (no API calls): the schedule, one call with every sheet, retries."""
 
 from pathlib import Path
 
 import pytest
 
 import agents.env.llm_policy as LP
-import agents.fixed_schedule as FS
+import agents.single_pass as SP
 from agents.env import Environment, run_episode
 from tests.test_llm_policy import FakeModel, _reply
 
@@ -18,13 +18,13 @@ def fake(monkeypatch):
     def install(replies, cap=120):
         f = FakeModel(replies)
         monkeypatch.setattr(LP, "chat", f)
-        monkeypatch.setattr(FS, "provider_max_images", lambda p, m: cap)
+        monkeypatch.setattr(SP, "provider_max_images", lambda p, m: cap)
         return f
     return install
 
 
 def _policy(**kw):
-    return FS.FixedSchedulePolicy(provider="fake", model="fake", **kw)
+    return SP.SinglePassPolicy(provider="fake", model="fake", **kw)
 
 
 @video
