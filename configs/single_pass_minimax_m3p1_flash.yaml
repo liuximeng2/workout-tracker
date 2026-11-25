@@ -1,0 +1,19 @@
+# Single-pass baseline, model screen (MiniMax M3.1 Flash): contact sheets of the whole session at 0.5 fps, one model call writes the log.
+name: single_pass_minimax_m3p1_flash
+policy: single_pass
+single_pass:
+  provider: fireworks
+  model: accounts/fireworks/models/minimax-m3p1-flash
+  fps: 0.5
+  sheet_frames: 36
+  cols: 6
+  tile_long_side: 320
+  log_turns: 2
+  max_tokens: 32000
+  reasoning_effort: low
+budget:
+  usd: 2.0
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 1             # episodes share the CPU for decoding; 1 keeps wall-clock honest
