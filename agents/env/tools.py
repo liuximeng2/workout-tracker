@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, Any, Callable
 from PIL import Image
 
 from . import frames as F
-from . import motion as MO
 from .draft import EQUIPMENT, ToolError
 
 if TYPE_CHECKING:
@@ -191,16 +190,12 @@ def contact_sheet(env: Environment, args: dict[str, Any]) -> ToolResult:
         raise ToolError(f"sheet would be {sw}x{sh} px; keep it within {CAPS['sheet_long_side_max']} px "
                         "(fewer frames, more/less columns, or smaller tiles)")
     times = [a + i * (b - a) / (n - 1) for i in range(n)]
-    tiles = [F.resize_long_side(f, side) for f in F.proxy_frames(env.session_id, times)]
-    if env.motion_marks:
-        tiles = [MO.draw(tl, m) for tl, m in zip(tiles, MO.marks(env.session_id, times))]
-    img = F.tile([F.label(tl, _sec(t)) for tl, t in zip(tiles, times)], cols)
+    img = F.tile([F.label(F.resize_long_side(f, side), _sec(t))
+                  for f, t in zip(F.proxy_frames(env.session_id, times), times)], cols)
     step = (b - a) / (n - 1)
-    marks = ", with motion marks" if env.motion_marks else ""
     im = env.new_image("sheet", img, f"contact sheet {_sec(a)}-{_sec(b)}, {n} frames every {step:.1f}s, "
-                                     f"{cols} columns{marks} ({img.size[0]}x{img.size[1]})", times)
-    text = f"Image {im.image_id}: {im.caption}"
-    return ToolResult(text + ("\n" + MO.LEGEND if env.motion_marks else ""), [im])
+                                     f"{cols} columns ({img.size[0]}x{img.size[1]})", times)
+    return ToolResult(f"Image {im.image_id}: {im.caption}", [im])
 
 
 def zoom(env: Environment, args: dict[str, Any]) -> ToolResult:

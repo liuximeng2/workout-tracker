@@ -17,7 +17,6 @@ Config (YAML):
     llm: {provider: fireworks, model: accounts/fireworks/models/kimi-k3, reasoning_effort: low, max_images: 12}
     budget: {usd: 1.0, steps: 40, wall_s: 600}     # any subset; omit for a free run
     tools: [...]                # optional; default all tools
-    motion_marks: false         # optional; true draws camera-motion marks on contact sheets (agents/env/motion.py)
     sessions: all               # or a list of session ids
     repeats: 1
     concurrency: 4              # episodes running at once (they share the CPU for decoding: use 1 when
@@ -46,8 +45,8 @@ from . import efficiency as E
 from . import viz
 from .score import DEFAULT_GT, REPO_ROOT, load_ground_truth, score
 
-KNOWN_KEYS = {"name", "policy", "llm", "single_pass", "budget", "tools", "motion_marks", "sessions", "repeats",
-              "concurrency", "description"}
+KNOWN_KEYS = {"name", "policy", "llm", "single_pass", "budget", "tools", "sessions", "repeats", "concurrency",
+              "description"}
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -59,7 +58,6 @@ def load_config(path: Path) -> dict[str, Any]:
     cfg.setdefault("policy", "llm")
     cfg.setdefault("budget", {})
     cfg.setdefault("tools", list(ALL_TOOLS))
-    cfg.setdefault("motion_marks", False)
     cfg.setdefault("sessions", "all")
     cfg.setdefault("repeats", 1)
     cfg.setdefault("concurrency", 4)
@@ -82,8 +80,7 @@ def make_policy(cfg: dict[str, Any], gt_log: dict[str, Any]):
 
 
 def run_session(cfg: dict[str, Any], sid: str, gt_log: dict[str, Any], rep_dir: Path) -> dict[str, Any]:
-    env = Environment(sid, budget=Budget(**cfg["budget"]), run_dir=rep_dir, tools=cfg["tools"],
-                      motion_marks=cfg["motion_marks"])
+    env = Environment(sid, budget=Budget(**cfg["budget"]), run_dir=rep_dir, tools=cfg["tools"])
     try:
         log = run_episode(env, make_policy(cfg, gt_log), {"run": cfg["name"]})
     except Exception as e:  # noqa: BLE001 - one broken episode shouldn't lose the others
