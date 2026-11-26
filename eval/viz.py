@@ -47,6 +47,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .ok{fill:var(--ok)} .bad{fill:var(--bad)} .abst{fill:var(--neutral)}
 .band{fill:var(--ex);opacity:.10} .look-sheet{stroke:var(--text-2);stroke-width:1}
 .look-frame{fill:var(--text)} .look-zoom{fill:none;stroke:var(--bad);stroke-width:1.5}
+.look-video{fill:var(--surface-2);stroke:var(--text-2);stroke-width:1}
 [data-tip]:hover{opacity:.8}
 #tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:6px;
 padding:6px 9px;font-size:12px;color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:360px;display:none;
@@ -63,6 +64,7 @@ vertical-align:top} td.num{font-variant-numeric:tabular-nums;text-align:right}
 border-radius:6px;padding:8px 10px;margin:6px 0}
 .call{margin:6px 0;font-size:12.5px} .call .res{color:var(--text-2);white-space:pre-wrap} .call.err .res{color:var(--bad)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} .thumbs img{height:130px;border-radius:4px;border:1px solid var(--border)}
+.thumbs img.strip{height:auto;max-width:100%}
 .note{color:var(--muted);font-size:12px}
 """
 
@@ -117,13 +119,20 @@ def turns_of(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 turns.append(cur)
             cur = {"n": e.get("turn", len(turns) + 1), "model": e, "tools": [], "memory": [], "errors": []}
         elif k == "tool_call":
+            if cur.get("video"):  # the policy writes the log after watching every window (video_windows)
+                turns.append(cur)
+                cur = {"n": "log", "model": None, "tools": [], "memory": [], "errors": []}
             cur["tools"].append(e)
+        elif k == "video_window":
+            cur["video"] = e
         elif k == "memory":
             cur["memory"].append(e)
         elif k in ("model_error", "budget", "crash"):
             cur["errors"].append(e)
     if cur["model"] is not None or cur["tools"] or cur["errors"]:
         turns.append(cur)
+    if any(t.get("video") for t in turns):  # windows run in parallel, so the trace order is mixed
+        turns.sort(key=lambda t: (t["n"] == "log", t["n"] if t["n"] != "log" else 0))
     return turns
 
 
@@ -181,10 +190,12 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
                f"{s.get('exercise')} · {s.get('equipment')} · weight {s.get('weight')} · {s.get('reps')} reps"
                for s in pred["sets"]}
     look_turns = [t for t in turns if any(im["times"] for c in t["tools"] for im in c.get("images", []))]
+    video_turns = [t for t in turns if t.get("video")]
     row_h, gap = 14, 4
     y_truth, y_out, y_pred = 8, 30, 44
     y_looks = 90
-    h = y_looks + max(1, len(look_turns)) * (row_h + gap) + 4
+    n_rows = len(look_turns) + (2 if video_turns else 0)
+    h = y_looks + max(1, n_rows) * (row_h + gap) + 4
     out = [f"<svg viewBox='0 0 {W} {h + 22}' width='100%' role='img' aria-label='Session timeline and where the agent "
            f"looked'>", _axis(duration, 4, h)]
     out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y_truth + 13}'>Truth</text>")
@@ -200,11 +211,30 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
                    f"rx='2' data-tip='{escape(o)}: truth {p['exercise']['gt']}, agent {p['exercise']['pred']}'/>")
     out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y_pred + 13}'>Agent</text>")
     out.append(_segments(pred["segments"], duration, y_pred, 18, pr_tips))
-    out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y_looks - 6}' style='fill:var(--muted)'>Looks by turn</text>")
+    out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y_looks - 6}' style='fill:var(--muted)'>"
+               f"{'Video watched' if video_turns and not look_turns else 'Looks by turn'}</text>")
     for s in gt["sets"]:  # true sets as a faint band behind the looks
         x0, x1 = _x(s["start"], duration), _x(s["end"], duration)
         out.append(f"<rect class='band' x='{x0:.2f}' y='{y_looks}' width='{x1 - x0:.2f}' height='{h - y_looks}'/>")
-    for i, t in enumerate(look_turns):
+    for i, t in enumerate(video_turns):  # two lanes: neighbouring windows overlap, every other one doesn't
+        v = t["video"]
+        a, b = v["window"]
+        y = y_looks + (i % 2) * (row_h + gap)
+        x0, x1 = _x(a, duration), _x(b, duration)
+        out.append(f"<rect class='look-video' x='{x0:.2f}' y='{y + 1}' width='{max(1, x1 - x0 - 1):.2f}' "
+                   f"height='{row_h - 2}' rx='3'/>")
+        for st in v.get("sets") or []:
+            sx0, sx1 = _x(a + st["start"], duration), _x(a + st["end"], duration)
+            out.append(f"<rect class='seg-exercising' x='{sx0:.2f}' y='{y + row_h / 2 - 2}' "
+                       f"width='{max(1.5, sx1 - sx0):.2f}' height='4' rx='1'/>")
+        said = "; ".join(f"{_fmt_s(a + st['start'])}–{_fmt_s(a + st['end'])} {st.get('exercise')}"
+                         for st in v.get("sets") or []) or "no sets"
+        tip = f"window {t['n']}: {_fmt_s(a)}–{_fmt_s(b)} · {said}. Click for the window."
+        out.append(f"<rect class='hit' x='{x0:.2f}' y='{y}' width='{max(1, x1 - x0):.2f}' height='{row_h}' "
+                   f"data-turn='{t['n']}' data-tip='{escape(tip)}'/>")
+    if video_turns:
+        out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y_looks + 11}'>clips</text>")
+    for i, t in enumerate(look_turns, start=2 if video_turns else 0):
         y = y_looks + i * (row_h + gap)
         out.append(f"<text class='lbl' x='{LEFT - 8}' y='{y + 11}'>{'turn ' + str(t['n']) if t['n'] else 'scripted'}</text>")
         for c in t["tools"]:
@@ -234,6 +264,16 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
         ("<circle class='look-frame' cx='7' cy='6' r='3.5'/>", "view_frame"),
         ("<rect class='look-zoom' x='3' y='2' width='8' height='8'/>", "zoom"),
         ("<rect class='band' style='opacity:.25' width='14' height='10' y='1'/>", "true set (behind looks)"),
+    ] if not video_turns else [
+        ("<rect class='seg-exercising' width='14' height='10' y='1' rx='2'/>", "exercising"),
+        ("<rect class='seg-setup' width='14' height='10' y='1' rx='2'/>", "setup"),
+        ("<rect class='seg-rest' width='14' height='10' y='1' rx='2'/>", "rest"),
+        ("<rect class='ok' width='14' height='6' y='3' rx='2'/>", "exercise right"),
+        ("<rect class='bad' width='14' height='6' y='3' rx='2'/>", "exercise wrong"),
+        ("<rect class='abst' width='14' height='6' y='3' rx='2'/>", "left empty"),
+        ("<rect class='look-video' width='14' height='10' y='1' rx='2'/>", "video clip the model watched"),
+        ("<rect class='seg-exercising' width='14' height='4' y='4' rx='1'/>", "sets that clip reported"),
+        ("<rect class='band' style='opacity:.25' width='14' height='10' y='1'/>", "true set (behind clips)"),
     ])
     return legend + "".join(out)
 
@@ -288,8 +328,25 @@ def _turn_card(t: dict[str, Any], img_prefix: str, cum_usd: float) -> str:
             parts.append(f"<div class='reason'>{escape(m['reasoning'])}</div>")
         if m.get("text"):
             parts.append(f"<div class='reason' style='color:var(--text)'>{escape(m['text'])}</div>")
+    elif t["n"] == "log":
+        parts.append("<h3>Log written <span class='meta'>· sets from all windows, merged where they overlap</span></h3>")
     else:
         parts.append("<h3>Scripted views <span class='meta'>· before the first model call</span></h3>")
+    v = t.get("video")
+    if v:
+        a, b = v["window"]
+        clip = t.get("clip") or {}
+        spec = f", {clip['fps']:g} fps, {clip['height']}p" if clip.get("fps") else ""
+        parts.append(f"<div class='call'><b>Watched {_fmt_s(a)}–{_fmt_s(b)}</b> <span class='note'>({b - a:.0f}s clip"
+                     f"{spec}; times below are session time)"
+                     f"</span><div class='res'>Reported: " + (escape("; ".join(
+                         f"{_fmt_s(a + st['start'])}–{_fmt_s(a + st['end'])} {st.get('exercise')} ({st.get('equipment')})"
+                         for st in v.get("sets") or [])) or "no sets")
+                     + (f" · <span style='color:var(--bad)'>{escape(v['parse_error'])}</span>" if v.get("parse_error")
+                        else "") + "</div></div>")
+        if t.get("strip"):
+            parts.append(f"<div class='thumbs'><a href='{escape(t['strip'])}' target='_blank'><img class='strip' "
+                         f"loading='lazy' src='{escape(t['strip'])}' alt='frames sampled from the clip'></a></div>")
     for c in t["tools"]:
         args = json.dumps(c["args"], ensure_ascii=False)
         if c["name"] == "update_notes":
@@ -337,10 +394,36 @@ def _sets_table(per_set: list[dict[str, Any]]) -> str:
             "<th>Weight (truth / agent)</th></tr>" + "".join(rows) + "</table>")
 
 
+def _video_strips(sid: str, turns: list[dict[str, Any]], viz_dir: Path, n: int = 8) -> None:
+    """For video windows: a strip of n frames sampled across each clip (the clip itself was deleted), saved
+    under viz/frames/<session>/ and linked from the window's card."""
+    from agents.env import frames as F
+    out = viz_dir / "frames" / sid
+    out.mkdir(parents=True, exist_ok=True)
+    for t in turns:
+        v = t.get("video")
+        if not v:
+            continue
+        path = out / f"w{t['n']:04d}.jpg"
+        if not path.exists():
+            a, b = v["window"]
+            times = [a + (b - a) * (i + 0.5) / n for i in range(n)]
+            tiles = [F.label(F.resize_long_side(im, 150), f"{tt:.0f}s") for im, tt in zip(F.proxy_frames(sid, times), times)]
+            F.tile(tiles, n).save(path, quality=80)
+        t["strip"] = f"frames/{sid}/{path.name}"
+
+
 def episode_page(sid: str, events: list[dict[str, Any]], gt: dict[str, Any], pred: dict[str, Any],
-                 acc: dict[str, Any], eff: dict[str, Any], strat: dict[str, Any], run_name: str) -> str:
+                 acc: dict[str, Any], eff: dict[str, Any], strat: dict[str, Any], run_name: str,
+                 viz_dir: Path | None = None) -> str:
     duration = gt["duration"] if "duration" in gt else max(s["end"] for s in gt["segments"])
     turns = turns_of(events)
+    clip = next((e.get("policy_config") for e in events if e["kind"] == "prompt" and e.get("policy_config")), None)
+    video = [t for t in turns if t.get("video")]
+    for t in video:
+        t["clip"] = {"fps": clip.get("fps"), "height": clip.get("height")} if clip else None
+    if video and viz_dir is not None:
+        _video_strips(sid, turns, viz_dir)
     added = _set_added_turn(turns)
     end = next((e for e in reversed(events) if e["kind"] == "episode_end"), {})
     f = acc["fields"]
@@ -349,14 +432,18 @@ def episode_page(sid: str, events: list[dict[str, Any]], gt: dict[str, Any], pre
         ("exercise (selective)", _num(f["exercise"]["selective_score"], "sel")),
         ("weight (selective)", _num(f["weight"]["selective_score"], "sel")),
         ("cost", _num(eff["usd"], "usd")), ("wall-clock", _num(eff["wall_s"], "s")),
-        ("model calls", _num(eff["steps"], "n")), ("frames viewed", _num(eff["frames_viewed"], "n")),
-        ("set coverage", _num(strat.get("set_coverage"), "pct")), ("wasted looks", _num(strat.get("wasted_looks"), "pct")),
+        ("model calls", _num(eff["steps"], "n")),
+        ("video watched", _num(sum(t["video"]["window"][1] - t["video"]["window"][0] for t in video), "s"))
+        if video else ("frames viewed", _num(eff["frames_viewed"], "n")),
+        *([] if video else [("set coverage", _num(strat.get("set_coverage"), "pct")),
+                            ("wasted looks", _num(strat.get("wasted_looks"), "pct"))]),
     ])
     model_turns = [t for t in turns if t["model"]]
-    time_rows = [(t["n"], t["model"]["latency_s"], tool_span(t["tools"])) for t in model_turns]
+    time_rows = [(t["n"], t["model"]["latency_s"], t["model"].get("prep_s") or tool_span(t["tools"]))
+                 for t in model_turns]
     tok_rows = [(t["n"], (t["model"].get("cached_tokens") or 0),
                  t["model"]["input_tokens"] - (t["model"].get("cached_tokens") or 0)) for t in model_turns]
-    tools_s = sum(tool_span(t["tools"]) for t in turns if not t["model"])
+    tools_s = sum(tool_span(t["tools"]) for t in turns if not t["model"] and t["n"] != "log")
     cards, cum = [], 0.0
     for t in turns:
         cum += (t["model"] or {}).get("cost_usd") or 0
@@ -373,13 +460,15 @@ def episode_page(sid: str, events: list[dict[str, Any]], gt: dict[str, Any], pre
         timeline_svg(gt, pred, acc.get("per_set", []), turns, duration, added),
         "<h2>Time per turn</h2>",
         _legend([("<rect width='14' height='10' y='1' rx='2' style='fill:var(--s1)'/>", "model call"),
-                 ("<rect width='14' height='10' y='1' rx='2' style='fill:var(--s2)'/>", "tools")]),
+                 ("<rect width='14' height='10' y='1' rx='2' style='fill:var(--s2)'/>",
+                  "clip prep (cut + upload)" if video else "tools")]),
         "<div style='--sA:var(--s1);--sB:var(--s2)'>"
         + stacked_bars_svg(time_rows, ("model call", "tools"), "s", lambda v: f"{v:.0f}") + "</div>",
         f"<p class='note'>Scripted viewing before the first model call: {tools_s:.1f}s.</p>" if tools_s else "",
         "<h2>Input tokens per turn</h2>",
-        "<p class='sub'>A turn with few cached tokens after many is a cache miss, usually right after image memory "
-        "dropped old images.</p>",
+        "<p class='sub'>" + ("Each window is a separate request with its own clip, so only the system prompt can be "
+                             "cached." if video else "A turn with few cached tokens after many is a cache miss, usually "
+                             "right after image memory dropped old images.") + "</p>",
         _legend([("<rect width='14' height='10' y='1' rx='2' style='fill:var(--s4)'/>", "cached"),
                  ("<rect width='14' height='10' y='1' rx='2' style='fill:var(--s3)'/>", "not cached")]),
         "<div style='--sA:var(--s4);--sB:var(--s3)'>" + stacked_bars_svg(tok_rows, ("cached", "not cached"), "", k)
@@ -431,7 +520,7 @@ def build(run_dir: Path) -> list[Path]:
                   or max(s["end"] for s in gt["segments"])}
             per = m["efficiency"]["per_session"][sid]
             (viz / f"{sid}.html").write_text(episode_page(sid, events, gt, pred, acc, per["efficiency"],
-                                                          per["strategy"], run_dir.name), encoding="utf-8")
+                                                          per["strategy"], run_dir.name, viz), encoding="utf-8")
             rows.append((sid, acc, per["efficiency"], per["strategy"]))
         (viz / "index.html").write_text(run_index(run_dir, rep_dir.name, rows), encoding="utf-8")
         out.append(viz / "index.html")

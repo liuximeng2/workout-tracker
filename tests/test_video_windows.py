@@ -31,3 +31,13 @@ def test_merge_joins_a_set_seen_in_two_windows_and_drops_tiny_ones():
     assert merge_sets(sets, 3.0) == [
         {"start": 50, "end": 80, "exercise": "leg_press", "equipment": "machine"},
         {"start": 120, "end": 150, "exercise": "lunge", "equipment": "dumbbell"}]
+
+
+def test_viewer_groups_video_windows_and_the_final_log():
+    from eval.viz import turns_of
+    ev = [{"kind": "model_call", "turn": 2, "t": 1}, {"kind": "video_window", "turn": 2, "window": [45, 105], "sets": []},
+          {"kind": "model_call", "turn": 1, "t": 1}, {"kind": "video_window", "turn": 1, "window": [0, 60], "sets": []},
+          {"kind": "tool_call", "name": "add_set", "t": 2}, {"kind": "tool_call", "name": "add_set", "t": 2}]
+    turns = turns_of(ev)
+    assert [t["n"] for t in turns] == [1, 2, "log"]
+    assert turns[0]["video"]["window"] == [0, 60] and len(turns[2]["tools"]) == 2
