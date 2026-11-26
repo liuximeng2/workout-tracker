@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from dataclasses import asdict, dataclass, field
 from functools import cache
 from pathlib import Path
@@ -120,6 +121,30 @@ def _retry_after(e: Exception) -> float | None:
         return None
 
 
+# Model requests run here so a call can be abandoned at its deadline: the client's timeout only limits the
+# silence between bytes, so a response that trickles in can run far past it (seen: one call hung for 70 min).
+_CALLS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="chat")
+DEFAULT_TOTAL_TIMEOUT_S = 600.0
+
+
+class CallDeadline(openai.APITimeoutError):
+    """The whole call ran past its deadline (an APITimeoutError, so callers treat it as the hard stop)."""
+
+    def __init__(self, seconds: float) -> None:  # no request object to attach: skip APIError's __init__
+        Exception.__init__(self, f"model call exceeded its {seconds:.0f}s deadline")
+        self.message, self.request, self.body, self.code, self.param, self.type = str(self), None, None, None, None, None
+
+
+def _create(provider: str, total_s: float, **kwargs: Any) -> Any:
+    """chat.completions.create with a hard limit on the whole call (raises openai.APITimeoutError)."""
+    fut = _CALLS.submit(client(provider).chat.completions.create, **kwargs)
+    try:
+        return fut.result(timeout=total_s)
+    except FutureTimeout:
+        fut.cancel()  # a running request can't be interrupted; its thread ends when the server lets go
+        raise CallDeadline(total_s) from None
+
+
 def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> ChatResult:
     """One chat completion. Retries capacity / server errors itself (up to MAX_ATTEMPTS), recording each
     failed attempt and the waiting time; a timeout is not retried (it is the wall-clock hard stop)."""
@@ -131,7 +156,8 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
         try:
             if deadline is not None:
                 kwargs["timeout"] = max(1.0, deadline - (a0 - t0))
-            resp = client(provider).chat.completions.create(model=model, messages=messages, **kwargs)
+            resp = _create(provider, kwargs.get("timeout") or DEFAULT_TOTAL_TIMEOUT_S, model=model,
+                           messages=messages, **kwargs)
             break
         except openai.APITimeoutError:
             raise
