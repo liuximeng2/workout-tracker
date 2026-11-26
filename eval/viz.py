@@ -107,9 +107,46 @@ def _legend(items: list[tuple[str, str]]) -> str:
 
 # ---- episode data -----------------------------------------------------------------------------
 
+def _video_turns(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """video_windows traces: windows run in parallel, so events are grouped by their turn id ("<window>" or
+    "<window>.<round>"), not by trace order. A round's closer looks belong to it; the closing video_window
+    event goes to the window's first round (which watched the clip). Tool calls are the final log."""
+    by: dict[str, dict[str, Any]] = {}
+    log: dict[str, Any] = {"n": "log", "model": None, "tools": [], "memory": [], "errors": []}
+    def turn(n: Any) -> dict[str, Any]:
+        n = str(n)
+        w, _, r = n.partition(".")
+        return by.setdefault(n, {"n": n, "w": int(w), "round": int(r or 1), "model": None, "tools": [],
+                                 "memory": [], "errors": []})
+    for e in events:
+        k = e["kind"]
+        if k == "model_call":
+            turn(e["turn"])["model"] = e
+        elif k == "video_look":
+            turn(e["turn"])["tools"].append(e)
+        elif k == "video_window":
+            w, dot, _ = str(e["turn"]).partition(".")
+            turn(f"{w}.1" if dot else w)["video"] = e
+        elif k == "model_error" and e.get("turn") is not None:
+            turn(e["turn"])["errors"].append(e)
+        elif k == "tool_call":
+            log["tools"].append(e)
+        elif k in ("budget", "crash", "model_error"):
+            log["errors"].append(e)
+    turns = sorted(by.values(), key=lambda t: (t["w"], t["round"]))
+    first = {t["w"]: t for t in turns if t.get("video")}
+    for t in turns:
+        t["n_rounds"] = sum(1 for u in turns if u["w"] == t["w"])
+        if t["round"] == t["n_rounds"] and t["w"] in first:
+            t["answer"] = first[t["w"]]["video"]
+    return turns + ([log] if log["tools"] or log["errors"] else [])
+
+
 def turns_of(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Group the trace into turns: a model call and the tool calls that follow it. Tool calls before the first
     model call (a scripted schedule) form turn 0."""
+    if any(e["kind"] == "video_window" for e in events):
+        return _video_turns(events)
     turns: list[dict[str, Any]] = []
     cur: dict[str, Any] = {"n": 0, "model": None, "tools": [], "memory": [], "errors": []}
     for e in events:
@@ -119,20 +156,13 @@ def turns_of(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 turns.append(cur)
             cur = {"n": e.get("turn", len(turns) + 1), "model": e, "tools": [], "memory": [], "errors": []}
         elif k == "tool_call":
-            if cur.get("video"):  # the policy writes the log after watching every window (video_windows)
-                turns.append(cur)
-                cur = {"n": "log", "model": None, "tools": [], "memory": [], "errors": []}
             cur["tools"].append(e)
-        elif k == "video_window":
-            cur["video"] = e
         elif k == "memory":
             cur["memory"].append(e)
         elif k in ("model_error", "budget", "crash"):
             cur["errors"].append(e)
     if cur["model"] is not None or cur["tools"] or cur["errors"]:
         turns.append(cur)
-    if any(t.get("video") for t in turns):  # windows run in parallel, so the trace order is mixed
-        turns.sort(key=lambda t: (t["n"] == "log", t["n"] if t["n"] != "log" else 0))
     return turns
 
 
@@ -189,8 +219,9 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
                f"{' · added in turn ' + str(added[s['set_id']]) if s['set_id'] in added else ''}\n"
                f"{s.get('exercise')} · {s.get('equipment')} · weight {s.get('weight')} · {s.get('reps')} reps"
                for s in pred["sets"]}
-    look_turns = [t for t in turns if any(im["times"] for c in t["tools"] for im in c.get("images", []))]
     video_turns = [t for t in turns if t.get("video")]
+    look_turns = [] if video_turns else [t for t in turns
+                                         if any(im["times"] for c in t["tools"] for im in c.get("images", []))]
     row_h, gap = 14, 4
     y_truth, y_out, y_pred = 8, 30, 44
     y_looks = 90
@@ -227,9 +258,15 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
             sx0, sx1 = _x(a + st["start"], duration), _x(a + st["end"], duration)
             out.append(f"<rect class='seg-exercising' x='{sx0:.2f}' y='{y + row_h / 2 - 2}' "
                        f"width='{max(1.5, sx1 - sx0):.2f}' height='4' rx='1'/>")
+        looked = [tt for u in turns if u.get("w") == t["w"] for c in u["tools"] for im in c.get("images", [])
+                  for tt in im["times"]]
+        for tt in looked:  # frames of its closer looks, on the clip's bar
+            x = _x(tt, duration)
+            out.append(f"<line class='look-sheet' x1='{x:.2f}' x2='{x:.2f}' y1='{y + 1}' y2='{y + 5}'/>")
         said = "; ".join(f"{_fmt_s(a + st['start'])}–{_fmt_s(a + st['end'])} {st.get('exercise')}"
                          for st in v.get("sets") or []) or "no sets"
-        tip = f"window {t['n']}: {_fmt_s(a)}–{_fmt_s(b)} · {said}. Click for the window."
+        more = f" · {t['n_rounds']} rounds, {len(looked)} closer-look frames" if t.get("n_rounds", 1) > 1 else ""
+        tip = f"window {t['w']}: {_fmt_s(a)}–{_fmt_s(b)}{more} · {said}. Click for the window."
         out.append(f"<rect class='hit' x='{x0:.2f}' y='{y}' width='{max(1, x1 - x0):.2f}' height='{row_h}' "
                    f"data-turn='{t['n']}' data-tip='{escape(tip)}'/>")
     if video_turns:
@@ -273,6 +310,7 @@ def timeline_svg(gt: dict[str, Any], pred: dict[str, Any], per_set: list[dict[st
         ("<rect class='abst' width='14' height='6' y='3' rx='2'/>", "left empty"),
         ("<rect class='look-video' width='14' height='10' y='1' rx='2'/>", "video clip the model watched"),
         ("<rect class='seg-exercising' width='14' height='4' y='4' rx='1'/>", "sets that clip reported"),
+        ("<line class='look-sheet' x1='7' x2='7' y1='1' y2='7'/>", "closer-look frame"),
         ("<rect class='band' style='opacity:.25' width='14' height='10' y='1'/>", "true set (behind clips)"),
     ])
     return legend + "".join(out)
@@ -320,7 +358,9 @@ def _turn_card(t: dict[str, Any], img_prefix: str, cum_usd: float) -> str:
     parts = [f"<section class='turn' id='turn-{t['n']}'>"]
     if m:
         cached = m.get("cached_tokens") or 0
-        parts.append(f"<h3>Turn {t['n']} <span class='meta'>· at {m['t']:.0f}s · model {m['latency_s']:.1f}s · "
+        title = (f"Window {t['w']}" + (f" · round {t['round']} of {t['n_rounds']}" if t["n_rounds"] > 1 else "")
+                 if "w" in t else f"Turn {t['n']}")
+        parts.append(f"<h3>{title} <span class='meta'>· at {m['t']:.0f}s · model {m['latency_s']:.1f}s · "
                      f"${m['cost_usd'] or 0:.3f} (total ${cum_usd:.3f}) · in {m['input_tokens']:,} ({cached:,} cached) · "
                      f"out {m['output_tokens']:,} · {m.get('images_in_context', 0)} images in context"
                      f"{' · ' + str(len(m['attempts'])) + ' retries' if m.get('attempts') else ''}</span></h3>")
@@ -338,16 +378,27 @@ def _turn_card(t: dict[str, Any], img_prefix: str, cum_usd: float) -> str:
         clip = t.get("clip") or {}
         spec = f", {clip['fps']:g} fps, {clip['height']}p" if clip.get("fps") else ""
         parts.append(f"<div class='call'><b>Watched {_fmt_s(a)}–{_fmt_s(b)}</b> <span class='note'>({b - a:.0f}s clip"
-                     f"{spec}; times below are session time)"
-                     f"</span><div class='res'>Reported: " + (escape("; ".join(
+                     f"{spec}; times below are session time)</span></div>")
+        if t.get("strip"):
+            parts.append(f"<div class='thumbs'><a href='{escape(t['strip'])}' target='_blank'><img class='strip' "
+                         f"loading='lazy' src='{escape(t['strip'])}' alt='frames sampled from the clip'></a></div>")
+    elif "w" in t and t["model"]:
+        parts.append("<div class='note'>Same clip again, with the closer looks from the round before.</div>")
+    for c in t["tools"]:
+        if c["kind"] == "video_look":
+            parts.append(f"<div class='call'><code>closer look</code> <span class='note'>{escape(c['result'])} · "
+                         f"{c['duration_s']:.2f}s</span></div>")
+    v = t.get("answer")
+    if v:
+        a, b = v["window"]
+        parts.append("<div class='call'><b>Answer</b><div class='res'>Reported: " + (escape("; ".join(
                          f"{_fmt_s(a + st['start'])}–{_fmt_s(a + st['end'])} {st.get('exercise')} ({st.get('equipment')})"
                          for st in v.get("sets") or [])) or "no sets")
                      + (f" · <span style='color:var(--bad)'>{escape(v['parse_error'])}</span>" if v.get("parse_error")
                         else "") + "</div></div>")
-        if t.get("strip"):
-            parts.append(f"<div class='thumbs'><a href='{escape(t['strip'])}' target='_blank'><img class='strip' "
-                         f"loading='lazy' src='{escape(t['strip'])}' alt='frames sampled from the clip'></a></div>")
     for c in t["tools"]:
+        if c["kind"] == "video_look":
+            continue
         args = json.dumps(c["args"], ensure_ascii=False)
         if c["name"] == "update_notes":
             args = f"({len(c['args'].get('text', ''))} chars)"
@@ -404,7 +455,7 @@ def _video_strips(sid: str, turns: list[dict[str, Any]], viz_dir: Path, n: int =
         v = t.get("video")
         if not v:
             continue
-        path = out / f"w{t['n']:04d}.jpg"
+        path = out / f"w{t['w']:04d}.jpg"
         if not path.exists():
             a, b = v["window"]
             times = [a + (b - a) * (i + 0.5) / n for i in range(n)]
@@ -435,6 +486,8 @@ def episode_page(sid: str, events: list[dict[str, Any]], gt: dict[str, Any], pre
         ("model calls", _num(eff["steps"], "n")),
         ("video watched", _num(sum(t["video"]["window"][1] - t["video"]["window"][0] for t in video), "s"))
         if video else ("frames viewed", _num(eff["frames_viewed"], "n")),
+        *([("closer looks", _num(sum(1 for t in turns for c in t["tools"] if c["kind"] == "video_look"), "n"))]
+          if video else []),
         *([] if video else [("set coverage", _num(strat.get("set_coverage"), "pct")),
                             ("wasted looks", _num(strat.get("wasted_looks"), "pct"))]),
     ])
