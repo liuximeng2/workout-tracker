@@ -10,14 +10,16 @@ messages, then one user message with the turn's images (captioned) and the state
 from __future__ import annotations
 
 import json
+import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
 import openai
 
-from agents.providers import ChatResult, chat, max_images as provider_max_images
+from agents.providers import ChatResult, chat
+from agents.providers import max_images as provider_max_images
 
 from . import frames as F
 from .environment import Environment
@@ -40,6 +42,7 @@ class LLMConfig:
     service_tier: str | None = None        # Sail: asap | balanced (flex needs the batch API)
     stop_after_idle_turns: int | None = 2  # None: never stop on idle turns, send a reminder instead
     prompt: str = "system_v2.md"
+    prompt_vars: dict[str, Any] = field(default_factory=dict)  # extra {placeholders} for the prompt (see prompt_values)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -82,6 +85,30 @@ def build_system_prompt(env: Environment, prompt: str, max_images: int, **extra:
         budget=budget,
         **extra,
     )
+
+
+def prompt_values(duration: float, prompt_vars: dict[str, Any]) -> dict[str, Any]:
+    """prompt_vars plus values derived from them (progressive prompts). window_s, overlap_s -> step_s,
+    windows_example (the first windows), n_windows. scan_every_s -> scan_sheet_s, scan_n (one coarse sheet).
+    focus_fps -> focus_span_s, focus_n (one dense sheet)."""
+    out = dict(prompt_vars)
+    if "window_s" in out and "overlap_s" in out:
+        w, step = float(out["window_s"]), float(out["window_s"]) - float(out["overlap_s"])
+        starts = [0.0]
+        while starts[-1] + w < duration:
+            starts.append(starts[-1] + step)
+        out["step_s"] = step
+        out["n_windows"] = len(starts)
+        out["windows_example"] = ", ".join(f"{a:g}-{min(duration, a + w):g}" for a in starts[:4])
+    if "scan_every_s" in out:  # coarse scan: the window split evenly into sheets of at most 36 frames
+        every = float(out["scan_every_s"])
+        w = float(out.get("window_s", 35 * every))
+        out["scan_sheet_s"] = round(w / math.ceil(w / (35 * every)), 1)
+        out["scan_n"] = round(out["scan_sheet_s"] / every) + 1
+    if "focus_fps" in out:     # closer look: one sheet of 36 frames
+        out["focus_n"] = 36
+        out["focus_span_s"] = round(35 / float(out["focus_fps"]), 1)
+    return out
 
 
 def gen_kwargs(env: Environment, max_tokens: int, reasoning_effort: str | None = None,
@@ -173,7 +200,7 @@ class LLMPolicy:
 
     def run(self, env: Environment) -> str:
         cfg = self.cfg
-        system = build_system_prompt(env, cfg.prompt, self.max_images)
+        system = build_system_prompt(env, cfg.prompt, self.max_images, **prompt_values(env.duration, cfg.prompt_vars))
         env.trace.event("prompt", system=system, llm_config=cfg.to_dict(), max_images=self.max_images)
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": system},
