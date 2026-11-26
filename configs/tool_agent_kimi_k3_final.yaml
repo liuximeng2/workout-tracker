@@ -1,0 +1,20 @@
+# Tool-using agent, final prompt (system_final.md): basic instructions only, progressive 300 s windows. Kimi K3.
+# Budget as progressive v1, so the two compare directly.
+name: tool_agent_kimi_k3_final
+policy: llm
+llm:
+  provider: fireworks
+  model: accounts/fireworks/models/kimi-k3
+  reasoning_effort: low
+  max_images: 12
+  drop_batch: 4
+  max_tokens: 8000
+  stop_after_idle_turns: 2
+  prompt: system_final.md
+budget:
+  usd: 1.0
+  steps: 40
+  wall_s: 600
+sessions: all
+repeats: 1
+concurrency: 1
