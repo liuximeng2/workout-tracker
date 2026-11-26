@@ -1,0 +1,23 @@
+# Video-window experiment (branch glm-video): GLM 5.3 Flash watches 60 s clips (2 fps, 360p) that start every
+# 45 s and answers with JSON; the policy writes the sets. Clips go to a private S3 bucket and are sent as
+# pre-signed URLs (Fireworks serverless takes video only by URL); every clip is deleted after its episode.
+name: video_windows_glm_5p3_flash
+policy: video_windows
+video_windows:
+  bucket: ai-agents-workout-tracker
+  aws_profile: workout-video
+  provider: fireworks
+  model: accounts/fireworks/models/glm-5p3-flash
+  window_s: 60
+  overlap_s: 15
+  height: 360
+  fps: 2
+  parallel: 4
+  reasoning_effort: low
+  max_tokens: 8000
+budget:
+  usd: 1.0
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 1
