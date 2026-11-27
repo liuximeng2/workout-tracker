@@ -1,5 +1,5 @@
 # Tool-using agent, final prompt (system_final.md): basic instructions only, progressive 300 s windows. GLM 5.3 Flash.
-# Budget as progressive v1, so the two compare directly.
+# Budget: progressive v1's $1, with more steps and time (60 / 900 s): one frame per second needs about twice the images.
 name: tool_agent_glm_5p3_flash_final
 policy: llm
 llm:
@@ -13,8 +13,8 @@ llm:
   prompt: system_final.md
 budget:
   usd: 1.0
-  steps: 40
-  wall_s: 600
+  steps: 60
+  wall_s: 900
 sessions: all
 repeats: 1
 concurrency: 1

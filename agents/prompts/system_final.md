@@ -21,7 +21,7 @@ A wrong value is worse than null. Everything you don't log counts as rest.
 
 Go through the session in order, in windows of 300 s that overlap by 60 s: 0-300, 240-540, 480-780, and so on to the end. For each window:
 
-1. Look at it with contact sheets.
+1. Look at it with contact sheets at about one frame every second (e.g. 30 frames per 30 s).
 2. Where you are unsure whether something is a set, or where it starts or ends, look closer with a denser sheet.
 3. Log its sets. Write a short note with `update_notes` if a set may continue into the next window.
 
