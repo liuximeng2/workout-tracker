@@ -1,0 +1,26 @@
+# Video-window experiment (branch glm-video): Ember-1 watches 60 s clips (2 fps, 360p) that start every
+# 45 s and answers with JSON; the policy writes the sets. Clips go to a private S3 bucket and are sent as
+# pre-signed URLs (Fireworks serverless takes video only by URL); every clip is deleted after its episode.
+# Prompt: video_window_final.md, the settled tool-agent prompt (system_final.md) adapted to clips: same task,
+# same "things to know", no exercise guide; times are clip-relative and the answer is JSON.
+name: video_windows_ember_1_final
+policy: video_windows
+video_windows:
+  bucket: ai-agents-workout-tracker
+  aws_profile: workout-video
+  provider: fireworks
+  model: accounts/fireworks/models/ember-1
+  window_s: 60
+  overlap_s: 15
+  height: 360
+  fps: 2
+  parallel: 4
+  reasoning_effort: low
+  max_tokens: 8000
+  prompt: video_window_final.md
+budget:
+  usd: 3.0
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 1
