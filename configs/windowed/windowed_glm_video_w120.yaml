@@ -21,4 +21,4 @@ budget:
   wall_s: 2400
 sessions: all
 repeats: 3
-concurrency: 1
+concurrency: 3                 # sessions at once; frames come from the disk cache, so CPU is not the limit

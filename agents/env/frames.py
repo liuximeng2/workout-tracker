@@ -8,6 +8,10 @@ ffmpeg at the requested time, snapped to the nearest video frame:
   data/sessions.json exactly like data/scripts/make_proxies.py does.
 
 A small in-memory LRU cache makes re-visits cheap. Decoding time counts as tool time in the trace.
+
+`window_frame` adds a disk cache (data/cache/frames/) for the windowed experiment, which shows the same
+frames to many runs: built ahead with data/scripts/build_frame_cache.py, or filled on first use. It is
+internal to the harness: the agent gets the same images either way, only sooner.
 """
 
 from __future__ import annotations
@@ -187,6 +191,28 @@ def proxy_frame(session_id: str, t: float) -> Image.Image:
 def proxy_frames(session_id: str, times: list[float]) -> list[Image.Image]:
     with ThreadPoolExecutor(max_workers=DECODE_WORKERS) as pool:
         return list(pool.map(lambda t: proxy_frame(session_id, t), times))
+
+
+FRAME_CACHE_DIR = DATA_DIR / "cache" / "frames"
+
+
+def window_frame(session_id: str, t: float, long_side: int) -> Image.Image:
+    """proxy_frame(t) resized to long_side, through the disk cache (always returned as read from the cache
+    file, so a cache hit and a miss give identical pixels)."""
+    t = snap(t, viewable_until(session_id))
+    path = FRAME_CACHE_DIR / session_id / str(long_side) / f"{round(t * PROXY_FPS):07d}.jpg"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.{id(path)}.tmp")
+        resize_long_side(proxy_frame(session_id, t), long_side).save(tmp, "JPEG", quality=95)
+        os.replace(tmp, path)
+    with Image.open(path) as im:
+        return im.convert("RGB")
+
+
+def window_frames(session_id: str, times: list[float], long_side: int) -> list[Image.Image]:
+    with ThreadPoolExecutor(max_workers=DECODE_WORKERS) as pool:
+        return list(pool.map(lambda t: window_frame(session_id, t, long_side), times))
 
 
 def source_frame(session_id: str, t: float) -> Image.Image:

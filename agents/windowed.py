@@ -108,7 +108,10 @@ class WindowedPolicy:
         return [round(a + i / self.fps, 3) for i in range(n)]
 
     def _frames(self, env: Environment, times: list[float], side: int) -> list:
-        return [F.label(F.resize_long_side(im, side), f"{t:.1f}s") for im, t in zip(F.proxy_frames(env.session_id, times), times)]
+        """The window's frames: decoded at frame_long_side (disk-cached, F.window_frame), resized to `side` for
+        a smaller tile, then labeled with their time."""
+        ims = F.window_frames(env.session_id, times, self.frame_long_side)
+        return [F.label(F.resize_long_side(im, side), f"{t:.1f}s") for im, t in zip(ims, times)]
 
     def _aws(self, *args: str) -> str:
         return subprocess.run(["aws", "--profile", str(self.aws_profile), *args], check=True, capture_output=True,
