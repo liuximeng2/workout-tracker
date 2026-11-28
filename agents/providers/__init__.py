@@ -31,11 +31,13 @@ class Provider:
     base_url: str
     key_env: str
     max_images_default: int  # per request, counting earlier turns
+    backup_key_env: str | None = None  # used once the main key is out of credit
 
 
 PROVIDERS = {
     "sail": Provider("sail", "https://api.sailresearch.com/v1", "SAIL_API_KEY", 20),
-    "fireworks": Provider("fireworks", "https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY", 120),
+    "fireworks": Provider("fireworks", "https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY", 120,
+                          "FIREWORKS_API_KEY_BACKUP"),
 }
 
 # Per-request image caps that differ from the provider default (Sail docs, images page).
@@ -58,12 +60,38 @@ FIREWORKS_PRICES = {
 }
 
 
-@cache
-def client(provider: str) -> OpenAI:
+# Providers whose main key ran out of credit in this process: their calls go to the backup key from then on.
+_ON_BACKUP: set[str] = set()
+_CREDIT_WORDS = ("credit", "balance", "quota", "billing", "payment", "insufficient funds")
+
+
+def out_of_credit(e: Exception) -> bool:
+    """An error saying the account can't pay (HTTP 402, or a 4xx that names credit, balance or billing)."""
+    status = getattr(e, "status_code", None)
+    return status == 402 or (status in (401, 403, 429) and any(w in str(e).lower() for w in _CREDIT_WORDS))
+
+
+def switch_to_backup(provider: str) -> bool:
+    """Send this provider's later calls to its backup key. False if it has none, or already uses it."""
     p = PROVIDERS[provider]
-    key = os.environ.get(p.key_env)
+    if provider in _ON_BACKUP or not p.backup_key_env or not os.environ.get(p.backup_key_env):
+        return False
+    _ON_BACKUP.add(provider)
+    print(f"[providers] {provider}: {p.key_env} is out of credit; switching to {p.backup_key_env}", flush=True)
+    return True
+
+
+def client(provider: str) -> OpenAI:
+    return _client(provider, provider in _ON_BACKUP)
+
+
+@cache
+def _client(provider: str, backup: bool) -> OpenAI:
+    p = PROVIDERS[provider]
+    env = p.backup_key_env if backup else p.key_env
+    key = os.environ.get(env or "")
     if not key:
-        raise RuntimeError(f"{p.key_env} is not set (add it to .env at the repo root)")
+        raise RuntimeError(f"{env} is not set (add it to .env at the repo root)")
     # Retries are done in chat() so every attempt and wait is recorded (wall-clock is a headline metric).
     return OpenAI(base_url=p.base_url, api_key=key, timeout=300, max_retries=0)
 
@@ -164,6 +192,10 @@ def chat(provider: str, model: str, messages: list[dict[str, Any]], **kwargs: An
             raise
         except (openai.APIConnectionError, openai.APIStatusError) as e:
             status = getattr(e, "status_code", None)
+            if out_of_credit(e) and switch_to_backup(provider):
+                attempts.append({"attempt": attempt, "status": status, "error": f"out of credit: {str(e)[:200]}",
+                                 "attempt_s": round(time.perf_counter() - a0, 3), "wait_s": 0, "switched_key": True})
+                continue
             retryable = isinstance(e, openai.APIConnectionError) or status in RETRYABLE_STATUS
             wait = min(30.0, _retry_after(e) or 2.0 ** attempt)
             attempts.append({"attempt": attempt, "status": status, "error": f"{type(e).__name__}: {str(e)[:300]}",

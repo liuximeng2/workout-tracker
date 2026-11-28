@@ -59,6 +59,7 @@ class WindowedPolicy:
     sheet_cols: int = 6
     vision_tools: bool = True
     max_turns_per_window: int = 4
+    max_failed_windows: int = 3        # consecutive windows whose model call failed before the episode stops
     max_view_per_turn: int = 6         # closer-look images per turn
     max_tokens: int = 8000
     reasoning_effort: str | None = "low"
@@ -168,6 +169,7 @@ class WindowedPolicy:
         run_tag = f"{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
         keys = [f"{self.prefix}/{run_tag}/{env.session_id}/{i:04d}_{a:07.1f}.mp4" for i, (a, _) in enumerate(wins)]
         uploaded: list[str] = []
+        failed = 0
         try:
             with tempfile.TemporaryDirectory() as td:
                 for i, (a, b) in enumerate(wins, start=1):
@@ -183,6 +185,9 @@ class WindowedPolicy:
                     env.trace.event("window", index=i, n_windows=len(wins), start=a, end=b, modality=self.modality,
                                     fps=self.fps, prep_s=round(prep_s, 3), **shown)
                     reason = self._window(env, system, specs, i, len(wins), a, b, parts)
+                    failed = failed + 1 if reason == "window_failed" else 0
+                    if reason == "window_failed":
+                        reason = "model_error" if failed >= self.max_failed_windows else None
                     if self.modality == "video":
                         self._delete(env, [keys[i - 1]])
                         uploaded.remove(keys[i - 1])
@@ -209,7 +214,7 @@ class WindowedPolicy:
                            sum(1 for m in messages if isinstance(m.get("content"), list)
                                for p in m["content"] if p.get("type") in ("image_url", "video_url")), **gen)
             if isinstance(r, str):
-                return r if r == "budget_wall" else None  # a failed window doesn't end the episode
+                return r if r == "budget_wall" else "window_failed"  # one failed window doesn't end the episode
             messages.append(r.message)
             if not r.tool_calls:
                 return None

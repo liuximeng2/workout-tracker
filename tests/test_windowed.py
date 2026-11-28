@@ -80,3 +80,17 @@ def test_sheet_arm_loop_logs_and_moves_on(monkeypatch, tmp_path):
     assert len(seen) == 4  # two turns per window: add_set, then next_window
     windows = [e for e in env.trace.events if e["kind"] == "window"]
     assert [w["n_sheets"] for w in windows] == [4, 4] and windows[0]["n_frames"] == 120
+
+
+@needs_video
+def test_repeated_model_failures_stop_the_episode(monkeypatch, tmp_path):
+    def broken_chat(provider, model, messages, **kw):
+        raise RuntimeError("provider down")
+
+    monkeypatch.setattr("agents.env.llm_policy.chat", broken_chat)
+    env = Environment(SID, budget=Budget(usd=1.0), run_dir=tmp_path,
+                      tools=["add_set", "update_set", "delete_set", "update_notes", "next_window"])
+    p = policy(window_s=60, vision_tools=False, max_failed_windows=2)
+    env.start()
+    assert p.run(env) == "model_error"
+    assert sum(e["kind"] == "window" for e in env.trace.events) == 2
