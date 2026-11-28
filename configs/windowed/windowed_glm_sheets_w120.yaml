@@ -1,0 +1,22 @@
+# Matched video-vs-sheets experiment, Stage 1 (plan: "Video vs. contact sheets: matched experiment plan").
+# GLM 5.3 Flash, 2 fps, 320 px frames with the time printed on each, windows overlapping by 20%, vision tools on.
+# Only `modality` (and, for the token-matched arm, `sheet_tile`) differs between arms.
+name: windowed_glm_sheets_w120
+policy: windowed
+windowed:
+  provider: fireworks
+  model: accounts/fireworks/models/glm-5p3-flash
+  modality: sheets
+  window_s: 120
+  fps: 2
+  frame_long_side: 320
+  vision_tools: true
+  reasoning_effort: low
+  max_tokens: 8000
+tools: [add_set, update_set, delete_set, update_notes, next_window, view_frame, contact_sheet, zoom]
+budget:
+  usd: 1.0
+  wall_s: 2400
+sessions: all
+repeats: 3
+concurrency: 1

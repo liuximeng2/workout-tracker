@@ -64,7 +64,10 @@ def _kg_table() -> str:
     return "\n".join(rows + ([""] + [tail] if tail else []))
 
 
-def build_system_prompt(env: Environment, prompt: str, max_images: int, **extra: Any) -> str:
+def build_system_prompt(env: Environment, prompt: str, max_images: int,
+                        how_to_work: str = "how_to_work_tool_agent.md", **extra: Any) -> str:
+    """The system prompt from a template in agents/prompts. A {how_to_work} placeholder is replaced by the
+    file `how_to_work` (the part that differs between agents) before the other placeholders are filled."""
     guidelines = (REPO_ROOT / "data" / "annotations" / "guidelines.md").read_text(encoding="utf-8")
     strip_keys = lambda s: s.replace(" (`A`)", "").replace("Press `E` again where the second one starts. ", "")  # noqa: E731
     b = env.meter.budget
@@ -73,6 +76,8 @@ def build_system_prompt(env: Environment, prompt: str, max_images: int, **extra:
              f"{b.wall_s:g}s wall-clock" if b.wall_s is not None else None]
     budget = ", ".join(p for p in parts if p) or "no fixed limit, but cost and time are measured and matter"
     template = (PROMPTS_DIR / prompt).read_text(encoding="utf-8")
+    if "{how_to_work}" in template:
+        template = template.replace("{how_to_work}", (PROMPTS_DIR / how_to_work).read_text(encoding="utf-8").strip())
     return template.format(
         duration=env.duration,
         activity_rules=strip_keys(_section(guidelines, "Activity labels")).replace("## ", "## Timeline: "),

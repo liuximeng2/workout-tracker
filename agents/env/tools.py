@@ -134,6 +134,11 @@ SPECS: dict[str, dict[str, Any]] = {
         "description": "End the episode; the current draft log is your final answer.",
         "parameters": {"type": "object", "properties": {}},
     },
+    "next_window": {
+        "description": "You are done with the current window: move on to the next one. On the last window this "
+                       "ends the episode, and the draft log is your final answer.",
+        "parameters": {"type": "object", "properties": {}},
+    },
 }
 
 
@@ -256,8 +261,12 @@ def finish(env: Environment, args: dict[str, Any]) -> ToolResult:
     return ToolResult("Episode finished; the current draft log is the final answer.", finish=True)
 
 
+def next_window(env: Environment, args: dict[str, Any]) -> ToolResult:
+    return ToolResult("Moving on to the next window.")  # the windowed policy acts on the call itself
+
+
 IMPLEMENTATIONS: dict[str, Callable[[Environment, dict[str, Any]], ToolResult]] = {
     "view_frame": view_frame, "contact_sheet": contact_sheet, "zoom": zoom,
     "add_set": add_set, "update_set": update_set, "delete_set": delete_set,
-    "label_range": label_range, "update_notes": update_notes, "finish": finish,
+    "label_range": label_range, "update_notes": update_notes, "finish": finish, "next_window": next_window,
 }
