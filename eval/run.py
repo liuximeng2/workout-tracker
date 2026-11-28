@@ -13,7 +13,7 @@ Output in runs/<YYYYmmdd_HHMMSS>_<name>/:
 
 Config (YAML):
     name: kimi_k3_v1
-    policy: llm                 # llm | single_pass | oracle (testing only: copies the ground truth)
+    policy: llm                 # llm | single_pass | video_windows | oracle (testing only: copies the ground truth)
     llm: {provider: fireworks, model: accounts/fireworks/models/kimi-k3, reasoning_effort: low, max_images: 12}
     budget: {usd: 1.0, steps: 40, wall_s: 600}     # any subset; omit for a free run
     tools: [...]                # optional; default all tools
@@ -45,8 +45,8 @@ from . import efficiency as E
 from . import viz
 from .score import DEFAULT_GT, REPO_ROOT, load_ground_truth, score
 
-KNOWN_KEYS = {"name", "policy", "llm", "single_pass", "budget", "tools", "sessions", "repeats", "concurrency",
-              "description"}
+KNOWN_KEYS = {"name", "policy", "llm", "single_pass", "video_windows", "budget", "tools", "sessions", "repeats",
+              "concurrency", "description"}
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -72,6 +72,9 @@ def make_policy(cfg: dict[str, Any], gt_log: dict[str, Any]):
     if kind == "single_pass":
         from agents.single_pass import SinglePassPolicy
         return SinglePassPolicy(**(cfg.get("single_pass") or {}))
+    if kind == "video_windows":
+        from agents.video_windows import VideoWindowPolicy
+        return VideoWindowPolicy(**(cfg.get("video_windows") or {}))
     if kind == "oracle":
         p = ScriptedPolicy(oracle_plan(gt_log))
         p.name = "oracle"
