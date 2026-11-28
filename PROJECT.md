@@ -290,7 +290,7 @@ workout-tracker/
 ├── agents/                        the systems under test (docs/environment.md)
 │   ├── env/                       the environment (§6.4): tools, draft log, budget, trace, image memory, LLM loop
 │   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing, retries
-│   ├── prompts/                   system prompt templates (system_v2.md: tool agent; single_pass_v1.md)
+│   ├── prompts/                   system prompt templates (system_final.md: tool agent; single_pass_v1.md)
 │   ├── single_pass.py             baseline: the whole session as contact sheets in one model call
 │   ├── hybrid/                    later: motion_signal tool for reps                                [planned]
 │   └── streaming/                 wrapper that feeds any agent chunks and keeps the past 2 blocks   [planned]
