@@ -1,0 +1,21 @@
+# Tool-using agent, final prompt (system_final.md): basic instructions only, progressive 300 s windows. Ember-1.
+# Budget: progressive v1's $1, with more steps and time (60 / 900 s): one frame per second needs about twice the images.
+# Ember-1: budget $3 (it costs 1.5x Kimi K3 per token; Qwen needed more than $1 at similar prices).
+name: tool_agent_ember_1_final
+policy: llm
+llm:
+  provider: fireworks
+  model: accounts/fireworks/models/ember-1
+  reasoning_effort: low
+  max_images: 12
+  drop_batch: 4
+  max_tokens: 8000
+  stop_after_idle_turns: 2
+  prompt: system_final.md
+budget:
+  usd: 3.0
+  steps: 60
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 1
