@@ -1,4 +1,4 @@
-# Video-window experiment (branch glm-video): GLM 5.3 Flash watches 60 s clips (2 fps, 360p) that start every
+# Video baseline: GLM 5.3 Flash watches 60 s clips (2 fps, 360p) that start every
 # 45 s and answers with JSON; the policy writes the sets. Clips go to a private S3 bucket and are sent as
 # pre-signed URLs (Fireworks serverless takes video only by URL); every clip is deleted after its episode.
 # Prompt: video_window_final.md, the settled tool-agent prompt (system_final.md) adapted to clips: same task,

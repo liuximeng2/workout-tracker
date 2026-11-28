@@ -1,4 +1,4 @@
-"""Video-window policy: the model watches the session as short video clips instead of images (experiment).
+"""Video-window policy: the model watches the session as short video clips instead of images (video baseline; GLM 5.3 Flash and Ember-1 on Fireworks).
 
     policy = VideoWindowPolicy(bucket="ai-agents-workout-tracker", aws_profile="workout-video")
 
@@ -10,10 +10,12 @@ video well in plain text but rarely logs through tool calls, so the model answer
 writes the sets into the draft with add_set. Sets from overlapping windows that overlap in time are merged.
 Every uploaded clip is deleted at the end of the episode.
 
-With `max_rounds` > 0 (prompt video_window_look_v1.md) a window is a short conversation: instead of answering,
+With `max_rounds` > 0 a window is a short conversation: instead of answering,
 the model can ask for a closer look, {"look": [{"start": .., "end": ..}]} in clip time, and gets a dense
 contact sheet of each stretch (frames labeled in clip time) before it answers. The clip stays in the context,
-so every round re-sends it. Model calls are traced with turn "<window>.<round>".
+so every round re-sends it. Model calls are traced with turn "<window>.<round>". It did not help (7 sessions:
+same set F1, worse names), so no current prompt asks for looks; the prompt that did, video_window_look_v1.md,
+is in git history (commit 04d70a7).
 
 Weight and reps are left null (not the priority; video rep counts were unreliable in the smoke test).
 """
@@ -57,7 +59,7 @@ class VideoWindowPolicy:
     temperature: float | None = None
     url_expiry_s: int = 3600
     prefix: str = "glm-video"
-    prompt: str = "video_window_v1.md"
+    prompt: str = "video_window_final.md"
     max_rounds: int = 0               # closer looks the model may ask for per window (0 = answer at once)
     max_looks: int = 2                # stretches per look request
     max_look_s: float = 20.0          # longest stretch per look
