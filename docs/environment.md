@@ -158,7 +158,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_final.md` is the tool agent's prompt: basic instructions only (task, null over wrong, the wearer, what a set is, 300 s windows of one-frame-per-second contact sheets, closer looks when unsure); `single_pass_v1.md` is the single-pass baseline's. Earlier prompts (system_v2/v3, progressive v1/v2) are in git history.
+`system_final.md` is the tool agent's prompt: basic instructions only (task, null over wrong, the wearer, what a set is, 300 s windows of one-frame-per-second contact sheets, closer looks when unsure); `single_pass_v1.md` is the single-pass baseline's. Earlier prompts (system_v2/v3, progressive v1/v2) are in git history. The video baseline (`agents/video_windows.py`, policy `video_windows`) uses `video_window_final.md`, the same instructions adapted to 60 s clips answered as JSON; only GLM 5.3 Flash and Ember-1 on Fireworks accept video input.
 
 ## Providers
 
