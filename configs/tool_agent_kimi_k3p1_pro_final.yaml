@@ -1,0 +1,20 @@
+# Tool-using agent, final prompt (system_final.md): basic instructions only, progressive 300 s windows. Kimi K3.1 Pro (Sail, asap tier).
+# Budget: progressive v1's $1, with more steps and time (60 / 900 s): one frame per second needs about twice the images.
+name: tool_agent_kimi_k3p1_pro_final
+policy: llm
+llm:
+  provider: sail
+  model: moonshotai/Kimi-K3.1-Pro
+  reasoning_effort: low
+  max_images: 12
+  drop_batch: 4
+  max_tokens: 8000
+  stop_after_idle_turns: 2
+  prompt: system_final.md
+budget:
+  usd: 1.0
+  steps: 60
+  wall_s: 900
+sessions: all
+repeats: 1
+concurrency: 1

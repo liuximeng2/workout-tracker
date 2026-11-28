@@ -54,6 +54,7 @@ FIREWORKS_PRICES = {
     "accounts/fireworks/models/deepseek-v4p1-flash-1017": (0.30, 0.006, 1.20),
     "accounts/fireworks/models/minimax-m3p1-flash": (0.15, None, 0.60),
     "accounts/fireworks/models/ember-1": (3.00, None, 15.00),
+    "accounts/fireworks/models/hy4-flash": (0.07, 0.003, 0.281),  # model page, 2026-11-27
 }
 
 
