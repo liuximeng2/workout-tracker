@@ -1,5 +1,5 @@
 # Matched video-vs-sheets experiment, Stage 3 (generality): Kimi K3.1 Pro (Sail, asap tier; no video input, so the
-# sheets arm only) in the 60 s, 2 fps cell, vision tools on, 1 rollout like the Ember-1 cells.
+# sheets arm only) in the 60 s, 2 fps cell, vision tools on, 3 rollouts (as the GLM cells).
 # Budget $6 per session, as the Ember-1 1-2 fps cells. Sail takes at most 20 images per request: closer looks per
 # turn are capped to fit (agents/windowed.py).
 name: windowed_kimi_k3p1_pro_sheets_w60
@@ -19,5 +19,5 @@ budget:
   usd: 6.0
   wall_s: 3600
 sessions: all
-repeats: 1
+repeats: 3
 concurrency: 3
