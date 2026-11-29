@@ -21,6 +21,7 @@ again; the draft log and notes carry over (they are in the state block of every 
 
 from __future__ import annotations
 
+import re
 import subprocess
 import tempfile
 import time
@@ -39,6 +40,14 @@ from agents.env.llm_policy import (
     run_tool_calls,
 )
 from agents.env.tools import VIEWING, openai_tools
+
+_TRANSIENT = re.compile(r"Error code: (5\d\d|429)\b|APIConnectionError|InternalServerError|RateLimitError")
+
+
+def _transient(event: dict[str, Any]) -> bool:
+    """A failed model call worth sending again after a wait (server error, rate limit, dropped connection)."""
+    return event.get("kind") == "model_error" and bool(_TRANSIENT.search(str(event.get("error", ""))))
+
 
 LOG_TOOLS = ("add_set", "update_set", "delete_set", "update_notes", "next_window")
 VISION_STEP = (" Where you are unsure whether something is a set, or where it starts or ends, look closer with "
@@ -61,6 +70,7 @@ class WindowedPolicy:
     max_turns_per_window: int = 4
     max_failed_windows: int = 3        # consecutive windows whose model call failed before the episode stops
     max_view_per_turn: int = 6         # closer-look images per turn
+    outage_waits_s: tuple[float, ...] = (30, 60, 120, 240, 480)  # waits before resending a call that hit a 5xx/429
     max_tokens: int = 8000
     reasoning_effort: str | None = "low"
     temperature: float | None = None
@@ -212,10 +222,19 @@ class WindowedPolicy:
             reason = env.check_budget()
             if reason:
                 return reason
-            gen = gen_kwargs(env, self.max_tokens, self.reasoning_effort, self.temperature)
-            r = model_call(env, self.provider, self.model, messages, specs, f"{i}.{turn}",  # type: ignore[arg-type]
-                           sum(1 for m in messages if isinstance(m.get("content"), list)
-                               for p in m["content"] if p.get("type") in ("image_url", "video_url")), **gen)
+            n_media = sum(1 for m in messages if isinstance(m.get("content"), list)
+                          for p in m["content"] if p.get("type") in ("image_url", "video_url"))
+            for wait in (*self.outage_waits_s, None):
+                gen = gen_kwargs(env, self.max_tokens, self.reasoning_effort, self.temperature)
+                r = model_call(env, self.provider, self.model, messages, specs, f"{i}.{turn}",  # type: ignore[arg-type]
+                               n_media, **gen)
+                if r != "model_error" or wait is None or not _transient(env.trace.events[-1]):
+                    break
+                # A provider outage: wait and send the same call again. The wait is not the agent's time, so it
+                # is taken off the wall clock (and recorded).
+                env.trace.event("outage_wait", turn=f"{i}.{turn}", wait_s=wait)
+                time.sleep(wait)
+                env.meter.started += wait
             if isinstance(r, str):
                 return r if r == "budget_wall" else "window_failed"  # one failed window doesn't end the episode
             messages.append(r.message)

@@ -94,3 +94,38 @@ def test_repeated_model_failures_stop_the_episode(monkeypatch, tmp_path):
     env.start()
     assert p.run(env) == "model_error"
     assert sum(e["kind"] == "window" for e in env.trace.events) == 2
+
+
+@needs_video
+def test_outage_is_waited_out_not_skipped(monkeypatch, tmp_path):
+    calls = {"n": 0}
+
+    def flaky_chat(provider, model, messages, **kw):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise RuntimeError("InternalServerError: Error code: 503")
+        return _reply([("next_window", {})])
+
+    monkeypatch.setattr("agents.env.llm_policy.chat", flaky_chat)
+    env = Environment(SID, budget=Budget(usd=1.0), run_dir=tmp_path,
+                      tools=["add_set", "update_set", "delete_set", "update_notes", "next_window"])
+    p = policy(window_s=60, vision_tools=False, outage_waits_s=(0, 0, 0))
+    monkeypatch.setattr(p, "windows", lambda d: [(0.0, 60.0)])
+    env.start()
+    assert p.run(env) == "finished"
+    kinds = [e["kind"] for e in env.trace.events]
+    assert kinds.count("outage_wait") == 2 and kinds.count("model_call") == 1
+
+
+@needs_video
+def test_bad_request_is_not_retried(monkeypatch, tmp_path):
+    def bad_chat(provider, model, messages, **kw):
+        raise RuntimeError("BadRequestError: Error code: 400 - Invalid image or video input")
+
+    monkeypatch.setattr("agents.env.llm_policy.chat", bad_chat)
+    env = Environment(SID, budget=Budget(usd=1.0), run_dir=tmp_path,
+                      tools=["add_set", "update_set", "delete_set", "update_notes", "next_window"])
+    p = policy(window_s=60, vision_tools=False, max_failed_windows=1, outage_waits_s=(0,))
+    env.start()
+    assert p.run(env) == "model_error"
+    assert not any(e["kind"] == "outage_wait" for e in env.trace.events)

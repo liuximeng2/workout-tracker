@@ -1,0 +1,23 @@
+# Matched video-vs-sheets experiment, Stage 2 (frame rate): Ember-1, 60 s windows, 2 fps, 1 rollout.
+# Budget $6 per session (about $3.6 expected for sheets at 2 fps), the same in every Ember cell.
+# Ember-1, 2 fps, 320 px frames with the time printed on each, windows overlapping by 20%, vision tools on.
+# Only `modality` (and, for the token-matched arm, `sheet_tile`) differs between arms.
+name: windowed_ember_sheets_w60_fps2
+policy: windowed
+windowed:
+  provider: fireworks
+  model: accounts/fireworks/models/ember-1
+  modality: sheets
+  window_s: 60
+  fps: 2
+  frame_long_side: 320
+  vision_tools: true
+  reasoning_effort: low
+  max_tokens: 8000
+tools: [add_set, update_set, delete_set, update_notes, next_window, view_frame, contact_sheet, zoom]
+budget:
+  usd: 6.0
+  wall_s: 3600
+sessions: all
+repeats: 1
+concurrency: 1                 # one session at a time: Ember-1 returned 500s under 12 concurrent sessions
