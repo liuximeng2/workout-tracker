@@ -72,6 +72,7 @@ class WindowedPolicy:
     max_failed_windows: int = 3        # consecutive windows whose model call failed before the episode stops
     max_view_per_turn: int = 6         # closer-look images per turn
     outage_waits_s: tuple[float, ...] = (30, 60, 120, 240, 480)  # waits before resending a call that hit a 5xx/429
+    call_timeout_s: float = 600.0      # a call still unanswered after this is a provider stall (calls take < 60 s)
     max_tokens: int = 8000
     reasoning_effort: str | None = "low"
     temperature: float | None = None
@@ -227,9 +228,23 @@ class WindowedPolicy:
                           for p in m["content"] if p.get("type") in ("image_url", "video_url"))
             for wait in (*self.outage_waits_s, None):
                 gen = gen_kwargs(env, self.max_tokens, self.reasoning_effort, self.temperature)
+                capped = gen.get("timeout", float("inf")) > self.call_timeout_s
+                if capped:
+                    gen["timeout"] = self.call_timeout_s
                 r = model_call(env, self.provider, self.model, messages, specs, f"{i}.{turn}",  # type: ignore[arg-type]
                                n_media, **gen)
-                if r != "model_error" or wait is None or not _transient(env.trace.events[-1]):
+                last = env.trace.events[-1]
+                stalled = capped and last.get("kind") == "model_error" and last.get("error") == "timeout"
+                if stalled and wait is not None:
+                    # The provider never answered: like an outage, the stalled time is not the agent's.
+                    dt = float(last.get("latency_s", 0.0))
+                    env.meter.started += dt
+                    env.meter.model_s -= dt
+                    env.trace.event("outage_wait", turn=f"{i}.{turn}", wait_s=0, stalled_s=dt)
+                    continue
+                if stalled:
+                    r = "model_error"  # stalled on every try: the window fails, the episode goes on
+                if r != "model_error" or wait is None or not _transient(last):
                     break
                 # A provider outage: wait and send the same call again. The wait is not the agent's time, so it
                 # is taken off the wall clock (and recorded).

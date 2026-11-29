@@ -129,3 +129,26 @@ def test_bad_request_is_not_retried(monkeypatch, tmp_path):
     env.start()
     assert p.run(env) == "model_error"
     assert not any(e["kind"] == "outage_wait" for e in env.trace.events)
+
+
+@needs_video
+def test_stalled_call_is_retried_and_not_charged(monkeypatch, tmp_path):
+    import openai
+    calls = {"n": 0}
+
+    def stalling_chat(provider, model, messages, **kw):
+        calls["n"] += 1
+        assert kw["timeout"] == 5.0
+        if calls["n"] == 1:
+            raise openai.APITimeoutError.__new__(openai.APITimeoutError)
+        return _reply([("next_window", {})])
+
+    monkeypatch.setattr("agents.env.llm_policy.chat", stalling_chat)
+    env = Environment(SID, budget=Budget(usd=1.0, wall_s=3600), run_dir=tmp_path,
+                      tools=["add_set", "update_set", "delete_set", "update_notes", "next_window"])
+    p = policy(window_s=60, vision_tools=False, call_timeout_s=5.0, outage_waits_s=(0,))
+    monkeypatch.setattr(p, "windows", lambda d: [(0.0, 60.0)])
+    env.start()
+    assert p.run(env) == "finished"
+    kinds = [e["kind"] for e in env.trace.events]
+    assert kinds.count("outage_wait") == 1 and kinds.count("model_call") == 1
