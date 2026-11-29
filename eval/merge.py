@@ -3,7 +3,8 @@
     uv run python -m eval.merge runs/<base> runs/<patch> [runs/<patch2> ...]
 
 Writes runs/<base>_merged: for each rep<k>, every session's prediction, trace and efficiency come from the
-last patch run that has that session in its rep<k>, else from the base run. Accuracy and pooled efficiency
+last patch run that has that session in its rep<k>, else from the base run. Sessions only in a patch run are
+added. Accuracy and pooled efficiency
 are recomputed, as eval.run does. The config records which sessions came from where.
 """
 
@@ -26,6 +27,8 @@ def merge(base: Path, patches: list[Path]) -> Path:
     truth = load_ground_truth(DEFAULT_GT)
     cfg = yaml.safe_load((base / "config.yaml").read_text())
     sessions = list(cfg["sessions"])
+    for run in patches:  # sessions only in a patch run are added (e.g. new clips run separately)
+        sessions += [s for s in yaml.safe_load((run / "config.yaml").read_text())["sessions"] if s not in sessions]
     out = base.with_name(base.name + "_merged")
     if out.exists():
         shutil.rmtree(out)
@@ -58,7 +61,7 @@ def merge(base: Path, patches: list[Path]) -> Path:
     for k in reps[0]:
         vals = [x[k] for x in reps if isinstance(x[k], (int, float))]
         agg[k] = {"mean": statistics.fmean(vals), "min": min(vals), "max": max(vals)} if vals else None
-    meta = {**cfg, "merged_from": {"base": base.name, "patched_sessions": sources}}
+    meta = {**cfg, "sessions": sessions, "merged_from": {"base": base.name, "patched_sessions": sources}}
     (out / "config.yaml").write_text(yaml.safe_dump(meta, sort_keys=False))
     (out / "metrics.json").write_text(json.dumps({"config": meta, "repeats": reps, "aggregate": agg}, indent=2,
                                                  default=str))
