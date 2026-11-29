@@ -40,6 +40,7 @@ from agents.env.llm_policy import (
     run_tool_calls,
 )
 from agents.env.tools import VIEWING, openai_tools
+from agents.providers import max_images as provider_max_images
 
 _TRANSIENT = re.compile(r"Error code: (5\d\d|429)\b|APIConnectionError|InternalServerError|RateLimitError")
 
@@ -240,7 +241,9 @@ class WindowedPolicy:
             messages.append(r.message)
             if not r.tool_calls:
                 return None
-            tool_msgs, images, _ = run_tool_calls(env, r.tool_calls, max_view=self.max_view_per_turn)
+            # closer looks per turn: at most max_view_per_turn, and never past the provider's images per request
+            room = provider_max_images(self.provider, self.model) - n_media
+            tool_msgs, images, _ = run_tool_calls(env, r.tool_calls, max_view=max(0, min(self.max_view_per_turn, room)))
             messages += tool_msgs
             if any(c["name"] == "next_window" for c in r.tool_calls):
                 return None

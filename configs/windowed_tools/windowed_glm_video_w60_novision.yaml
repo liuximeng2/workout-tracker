@@ -1,0 +1,24 @@
+# Matched video-vs-sheets experiment, Stage 3 (vision tools): the Stage 1 60 s cell with vision tools off.
+# GLM 5.3 Flash, 2 fps, 320 px frames with the time printed on each, windows overlapping by 20%, vision tools OFF.
+# Only `modality` (and, for the token-matched arm, `sheet_tile`) differs between arms.
+name: windowed_glm_video_w60_novision
+policy: windowed
+windowed:
+  provider: fireworks
+  model: accounts/fireworks/models/glm-5p3-flash
+  modality: video
+  window_s: 60
+  fps: 2
+  frame_long_side: 320
+  bucket: ai-agents-workout-tracker
+  aws_profile: workout-video
+  vision_tools: false
+  reasoning_effort: low
+  max_tokens: 8000
+tools: [add_set, update_set, delete_set, update_notes, next_window]
+budget:
+  usd: 1.0
+  wall_s: 2400
+sessions: all
+repeats: 3
+concurrency: 3                 # sessions at once; frames come from the disk cache, so CPU is not the limit
