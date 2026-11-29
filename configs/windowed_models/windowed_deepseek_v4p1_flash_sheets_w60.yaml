@@ -1,0 +1,22 @@
+# Matched setting for the model sweep: DeepSeek V4.1 Flash (sail; at most 6 images per request, so closer looks are capped to fit), sheets arm (no video input), 60 s windows, 2 fps, 320 px frames
+# with the time printed on each, 20% overlap, vision tools on: the Stage 1-3 windowed agent and tools.
+# Budget $2.0 per session and 5400 s wall-clock: about 3x the expected spend, so no episode is cut off early.
+name: windowed_deepseek_v4p1_flash_sheets_w60
+policy: windowed
+windowed:
+  provider: sail
+  model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  modality: sheets
+  window_s: 60
+  fps: 2
+  frame_long_side: 320
+  vision_tools: true
+  reasoning_effort: low
+  max_tokens: 16000
+tools: [add_set, update_set, delete_set, update_notes, next_window, view_frame, contact_sheet, zoom]
+budget:
+  usd: 2.0
+  wall_s: 5400
+sessions: all
+repeats: 3
+concurrency: 3
