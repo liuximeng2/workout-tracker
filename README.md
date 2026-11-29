@@ -65,11 +65,32 @@ An agent writes one §5.2 workout log per session to `runs/<run>/predictions/<se
 API keys go in `.env` at the repo root (`FIREWORKS_API_KEY`, `SAIL_API_KEY`). One YAML per experiment in `configs/`:
 
 ```bash
-uv run python -m eval.run configs/tool_agent_kimi_k3_v2.yaml            # all sessions -> runs/<ts>_<name>/
-uv run python -m eval.run configs/single_pass_kimi_k3.yaml --sessions yt_aawbyS0vPhI_p1 --name check
+uv run python -m eval.run configs/tool_agent_glm_5p3_flash_final.yaml   # all sessions -> runs/<ts>_<name>/
+uv run python -m eval.run configs/windowed/windowed_glm_sheets_w60.yaml --sessions yt_aawbyS0vPhI_p1 --name check
 uv run python -m eval.summary                                           # one row per run: accuracy, cost, time
+uv run python -m eval.compare a=runs/<run> b=runs/<run> --pair a:b      # bootstrap CIs, paired differences
+uv run python -m eval.merge runs/<base> runs/<patch>                    # patch re-run sessions into a run
 open runs/<run>/rep1/viz/index.html                                     # trajectory viewer
 ```
+
+The windowed agent (`policy: windowed`, configs in `configs/windowed*/`) reads its frames from a disk cache;
+build it once with `uv run python data/scripts/build_frame_cache.py --fps 2 --long-side 320` (add `--fps 1` /
+`--fps 4` for those cells). Its video arm uploads each clip to a private S3 bucket (`bucket`, `aws_profile` in
+the config) behind a pre-signed URL and deletes it after the window.
+
+### Agents
+
+| Policy | What it does |
+|---|---|
+| `llm` (tool agent) | The model looks around the session itself with contact sheets, frames and zooms, and logs through tools |
+| `single_pass` | The whole session as contact sheets in one call |
+| `video_windows` | One 60 s video clip per call, a JSON answer per clip, no tools (video models only) |
+| `windowed` | The harness shows the session in order, one 60 s window at a time, as a video clip or as contact sheets of the same frames; the agent logs through tools and calls `next_window` |
+
+Current best (matched setting: windowed, sheets, 60 s, 2 fps, 320 px; 9 sessions × 3 rollouts): Kimi K3.1 Pro
+on Sail, set F1 68%, about $0.53 per session with vision tools off; GLM 5.3 Flash is the cheap option (58%,
+$0.09). With frames, windows and tools matched, video beats contact sheets only for Ember-1. Write-up in
+`report/`.
 
 How the environment, tools, budget and traces work: [`docs/environment.md`](docs/environment.md).
 
@@ -79,14 +100,17 @@ How the environment, tools, budget and traces work: [`docs/environment.md`](docs
 PROJECT.md                     goals, schema, metrics, full planned layout (§9)
 pyproject.toml                 Python package (uv)
 schema/                        the §5.2 log format: JSON Schema, annotation -> log conversion, validation
-agents/                        environment (env/), providers, prompts, single-pass baseline
-configs/                       one YAML per experiment
-eval/                          scorer, experiment runner, efficiency metrics, trajectory viewer
+agents/                        environment (env/), providers, prompts, policies (single_pass, video_windows, windowed)
+configs/                       one YAML per experiment; windowed/, windowed_fps/, windowed_tools/, windowed_models/
+eval/                          scorer, runner, efficiency metrics, compare (CIs), merge (patch runs), trajectory viewer
 docs/                          environment.md, harness_plan.md, scoring.html + its build script
 tests/                         unit tests (no API calls)
+report/                        the write-up (LaTeX, ACL style)
 runs/                          run outputs (not in git)
 data/
-  scripts/                     build_session_manifest.py, add_youtube.py, make_proxies.py
+  scripts/                     build_session_manifest.py, add_youtube.py, make_proxies.py, split_session.py,
+                               build_frame_cache.py
+  cache/frames/                pre-decoded frames for the windowed agent (not in git)
   sessions.json                clip -> session mapping
   annotations/                 human ground truth + exercise_types.json + guidelines.md
   raw_recorded_data/           raw clips (not in git)

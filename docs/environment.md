@@ -20,6 +20,8 @@ agents/env/
   llm_policy.py    LLMPolicy (tool-calling loop) and helpers shared with other LLM policies
   scripted.py      ScriptedPolicy, oracle plan, run_episode
 agents/single_pass.py      SinglePassPolicy (the baseline: whole session as contact sheets, one model call)
+agents/video_windows.py    VideoWindowPolicy (the video baseline: one 60 s clip per call, JSON answer, no tools)
+agents/windowed.py         WindowedPolicy (the matched experiment: windows shown in order as a clip or sheets)
 agents/prompts/            system prompt templates
 ```
 
@@ -68,6 +70,7 @@ returns `Error: ...` as its text (the agent can fix it and try again); it never 
 | `label_range` | `start`, `end`, `label` = setup \| rest | | can't cover a set |
 | `update_notes` | `text` | | ≤ 4000 chars, replaces the notes |
 | `finish` | | ends the episode | |
+| `next_window` | | ends the current window (windowed policy only) | |
 
 - **Frames** come from the 720 px proxies (`data/proxies/`) with the letterbox cropped off (YouTube 16:9
   sits inside a 4:3 proxy). `zoom` reads the source clip, so box fractions refer to the same picture.
@@ -132,6 +135,8 @@ Timed comparisons: run episodes one at a time (`concurrency: 1`), since episodes
 | `model_error` | error, attempts, latency |
 | `crash` | error and traceback |
 | `episode_end` | stop reason, totals, final log, notes |
+| `window` | windowed policy: index, start / end, modality, fps, frames, frame size, sheets or clip size, prep time |
+| `outage_wait` | windowed policy: a call resent after a provider outage (`wait_s`) or a stalled call (`stalled_s`) |
 
 Every image sent to a model is saved under `runs/<run>/rep<k>/images/<session>/`. `eval/efficiency.py` turns
 a trace into the efficiency and strategy metrics (cost, calls, frames viewed, set coverage, wasted looks,
@@ -149,6 +154,20 @@ A policy is any object with `name` and `run(env) -> stop_reason`.
   service_tier, stop_after_idle_turns, prompt)`.
 - **`SinglePassPolicy`** (`agents/single_pass.py`): contact sheets of the whole session at a fixed
   rate, all sent in one model call; the model writes the log with the logging tools.
+- **`VideoWindowPolicy`** (`agents/video_windows.py`, policy `video_windows`): 60 s clips every 45 s,
+  one JSON answer per clip, no tools; only for models that take video (GLM 5.3 Flash, Ember-1 on Fireworks).
+- **`WindowedPolicy`** (`agents/windowed.py`, policy `windowed`): the harness shows the session in order,
+  one window of `window_s` at a time (20% overlap), as a video clip (`modality: video`, H.264 via a
+  pre-signed URL to a private S3 bucket, deleted after the window) or as contact sheets of the same frames
+  (`modality: sheets`). Frames are decoded once at `fps` and `frame_long_side` with the time printed on
+  each, and read from the disk cache `data/cache/frames/` when present
+  (`data/scripts/build_frame_cache.py --fps 2 --long-side 320`). Each window is a short conversation with
+  the logging tools, `next_window` and, with `vision_tools`, the viewing tools; earlier windows are not
+  shown again, the draft and notes carry over. Closer looks per turn are capped by the provider's
+  images-per-request limit. Provider failures: a 5xx / 429 / dropped connection is waited out (30, 60, 120,
+  240, 480 s) and the same call resent; a call with no answer after `call_timeout_s` (600 s) is a stall and is
+  resent. Neither kind of wait counts against the wall clock. Other errors fail the window;
+  `max_failed_windows` in a row end the episode.
 - **`ScriptedPolicy`** (`scripted.py`): a fixed list of tool-call turns. `oracle_plan(gt_log)` copies the
   ground truth, for testing the pipeline only.
 
@@ -158,7 +177,7 @@ failure), `run_tool_calls` (parse and run a turn's calls) and `image_parts` from
 
 **Prompt templates** are `str.format` templates with `{duration}`, `{activity_rules}`, `{rep_rules}`,
 `{kg_table}`, `{vocabulary}`, `{max_images}`, `{budget}` and any extra keys the policy passes.
-`system_final.md` is the tool agent's prompt: basic instructions only (task, null over wrong, the wearer, what a set is, 300 s windows of one-frame-per-second contact sheets, closer looks when unsure); `single_pass_v1.md` is the single-pass baseline's. Earlier prompts (system_v2/v3, progressive v1/v2) are in git history. The video baseline (`agents/video_windows.py`, policy `video_windows`) uses `video_window_final.md`, the same instructions adapted to 60 s clips answered as JSON; only GLM 5.3 Flash and Ember-1 on Fireworks accept video input.
+`system_final.md` is the tool agent's prompt: basic instructions only (task, null over wrong, the wearer, what a set is, 300 s windows of one-frame-per-second contact sheets, closer looks when unsure); `single_pass_v1.md` is the single-pass baseline's. Earlier prompts (system_v2/v3, progressive v1/v2) are in git history. The windowed policy uses `system_final.md` with `how_to_work_windowed.md` in place of the tool agent's working steps. The video baseline (`agents/video_windows.py`, policy `video_windows`) uses `video_window_final.md`, the same instructions adapted to 60 s clips answered as JSON; only GLM 5.3 Flash and Ember-1 on Fireworks accept video input.
 
 ## Providers
 
@@ -170,15 +189,31 @@ image limit (Fireworks 120; Sail 20, fewer for some models); `LLMPolicy` caps `m
 ## Running experiments
 
 ```
-uv run python -m eval.run configs/tool_agent_kimi_k3_v2.yaml [--sessions a,b] [--repeats N] [--name suffix]
+uv run python -m eval.run configs/windowed/windowed_glm_sheets_w60.yaml [--sessions a,b] [--repeats N] [--name suffix]
 uv run python -m eval.summary
+uv run python -m eval.compare a=runs/<run> b=runs/<run> --pair a:b   # bootstrap CIs and paired differences
+uv run python -m eval.merge runs/<base> runs/<patch>                 # patch re-run sessions into a run
 uv run python -m eval.viz runs/<run>          # rebuild the trajectory pages (eval/run.py builds them too)
 ```
 
-A config names the policy (`llm`, `single_pass`, `oracle`) and its settings, the budget, the tools, the
+A config names the policy (`llm`, `single_pass`, `video_windows`, `windowed`, `oracle`) and its settings, the budget, the tools, the
 sessions (`all` = every session with complete ground truth), repeats and concurrency. Output goes to
 `runs/<timestamp>_<name>/`: the resolved config with env version and git commit, per repeat the predictions,
 traces, images and metrics, and the headline numbers with their mean, min and max over repeats.
+
+**Comparing runs** (`eval/compare.py`): for runs on the same sessions, set F1 at IoU 0.3 / 0.5 / 0.7, exact /
+family / reps scores, label accuracy, tokens per window, $ and median wall-clock per session, closer looks
+and boundary errors, each with a 95% bootstrap CI over sessions (the same resamples for every run, metrics
+averaged over repeats); `--pair a:b` adds a − b on the same resamples and how many sessions a wins.
+
+**Patching a run** (`eval/merge.py`): sessions that an outage cut short are re-run alone (`--sessions`,
+`--name patch`; delete the patch's `rep<k>` folders you don't need), then
+`eval.merge runs/<base> runs/<patch>` writes `runs/<base>_merged` with those sessions replaced (or added) and
+everything re-scored. The merged run copies predictions, traces and metrics, not images.
+
+Experiment configs: `configs/*.yaml` (tool agent, single pass, video baseline), `configs/windowed/` (window
+length, video vs. sheets), `configs/windowed_fps/` (frame rate), `configs/windowed_tools/` (vision tools off;
+Kimi K3.1 Pro) and `configs/windowed_models/` (the model sweep in the matched setting).
 
 **Trajectory viewer** (`eval/viz.py`): `runs/<run>/rep<k>/viz/index.html` lists the sessions; each session page
 shows the truth vs. the agent's final timeline with the exercise outcome per set, where the agent looked in
@@ -190,5 +225,7 @@ reasoning, tool calls, results and images. Static HTML; images are linked from `
 
 `uv run pytest`: environment and tools (`test_env.py`), the LLM loop with a fake model
 (`test_llm_policy.py`), the baseline (`test_single_pass.py`), runner and metrics
-(`test_efficiency_run.py`), provider retries and cost (`test_providers.py`), scoring. No test calls an API;
+(`test_efficiency_run.py`), provider retries and cost (`test_providers.py`), the video baseline
+(`test_video_windows.py`), the windowed policy with a fake model, including outage and stall handling
+(`test_windowed.py`), scoring. No test calls an API;
 tests that need videos are skipped when `data/proxies/` is missing.

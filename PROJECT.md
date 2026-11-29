@@ -195,12 +195,14 @@ Notes:
 
 ### 6.3 Systems and comparison design
 
-- **Primary system: the tool-using agent** (`agents/tool_agent/`). A VLM that calls the tools of §6.4 in a loop: typically a coarse pass with contact sheets to find the sets, then single frames or zooms where the exercise or weight needs a closer look (often in `setup`), then `submit_log`. Its strategy is up to the model and the prompt.
+- **Primary system: the tool-using agent** (`LLMPolicy`, `agents/env/llm_policy.py`). A VLM that calls the tools of §6.4 in a loop: typically a coarse pass with contact sheets to find the sets, then single frames or zooms where the exercise or weight needs a closer look (often in `setup`), then `submit_log`. Its strategy is up to the model and the prompt.
 - **Single-pass baseline** (`agents/single_pass.py`). The same tools on a fixed plan with no decisions, e.g. contact sheets of the whole session at 0.5 fps and one pass to write the log. The tool agent has to beat it on accuracy at equal cost/time, or on cost/time at equal accuracy; otherwise its strategy adds nothing.
 - **Oracle-segmentation runs.** The agent is given the true set boundaries, which isolates *reading a set* (exercise, weight) from *finding sets*.
 - **Tool ablations.** Remove one tool (e.g. contact sheets, or high-resolution frames) and measure the change in accuracy and cost/time.
 - **Backbone comparison.** Different VLMs under the same tools, prompt and budget (§10: Sail and Fireworks models).
 - **Repeats.** Agent trajectories vary between runs, so each configuration runs ~3 times and we report the spread.
+- **Video baseline** (`agents/video_windows.py`): one 60 s clip per call answered as JSON, no tools, for the models that take video (GLM 5.3 Flash, Ember-1).
+- **Windowed agent and the matched video-vs-sheets experiment** (`agents/windowed.py`). The harness shows the session in order, one window at a time, either as a video clip or as contact sheets of exactly the same frames; tools, prompt, frame size and time labels are the same. Results (Nov 2026, 9 sessions): with everything matched, GLM ties on video and sheets at every window length (30–300 s) and frame rate; only Ember-1 gains from video (+14 to +22 pts at 2–4 fps, one rollout); closer looks help only GLM on sheets; in the matched model sweep (sheets, 60 s, 2 fps, 320 px) Kimi K3.1 Pro leads (68%), then GLM 5.3 Flash (58%), Hy4 Flash and DeepSeek V4.1 Flash (51–54%), Gemma 4 31B (34%) and MiniMax M3.1 Flash (9%).
 - **Later:** a hybrid that adds a `motion_signal` tool (camera-motion / optical-flow periodicity) for rep counting, once reps are back in focus.
 
 ### 6.4 Agent environment
@@ -266,7 +268,9 @@ workout-tracker/
 │   ├── README.md                  data conventions: timeline, units, how to add a session
 │   ├── scripts/
 │   │   ├── build_session_manifest.py   clips → sessions.json
-│   │   └── make_proxies.py             sessions → stitched playback videos
+│   │   ├── make_proxies.py             sessions → stitched playback videos
+│   │   ├── add_youtube.py / split_session.py   add a YouTube session; split a long one into parts
+│   │   └── build_frame_cache.py        pre-decode the windowed agent's frames into cache/frames/
 │   ├── raw_recorded_data/         original .MOV clips                         [not in git]
 │   ├── proxies/                   stitched 720×960 30 fps videos               [not in git]
 │   ├── cache/                     extracted frames for agents                  [not in git]
@@ -290,8 +294,10 @@ workout-tracker/
 ├── agents/                        the systems under test (docs/environment.md)
 │   ├── env/                       the environment (§6.4): tools, draft log, budget, trace, image memory, LLM loop
 │   ├── providers/                 OpenAI-compatible clients for Sail and Fireworks: tokens, cost, timing, retries
-│   ├── prompts/                   system prompt templates (system_final.md: tool agent; single_pass_v1.md)
+│   ├── prompts/                   system prompt templates (system_final.md + how_to_work_*.md; single_pass_v1.md; video_window_final.md)
 │   ├── single_pass.py             baseline: the whole session as contact sheets in one model call
+│   ├── video_windows.py           video baseline: one 60 s clip per call, JSON answer, no tools
+│   ├── windowed.py                windowed agent: windows shown in order as a clip or contact sheets (matched experiment)
 │   ├── hybrid/                    later: motion_signal tool for reps                                [planned]
 │   └── streaming/                 wrapper that feeds any agent chunks and keeps the past 2 blocks   [planned]
 │
@@ -305,6 +311,8 @@ workout-tracker/
 │   ├── agreement.py               agreement between two human annotators                 [planned]
 │   ├── run.py                     run a config over sessions × repeats, then score
 │   ├── summary.py                 one row per run: accuracy next to cost and time
+│   ├── compare.py                 runs on the same sessions: session-bootstrap CIs and paired differences
+│   ├── merge.py                   patch re-run sessions (e.g. after a provider outage) into a run and re-score
 │   └── viz.py                     trajectory viewer: HTML pages per episode from traces + metrics
 │
 ├── configs/                       one YAML per experiment: agent, model, fps, chunk size, budget
@@ -316,7 +324,7 @@ workout-tracker/
 │       ├── traces/<session_id>.jsonl   every step: tool call, images, tokens, cost, timing
 │       └── logs/                  full prompts and responses
 ├── docs/                          scoring.html (how scoring works) + the script that builds it
-├── reports/                       analysis notebooks, figures, final write-up
+├── report/                        the write-up (LaTeX, ACL style), figures, tables
 └── tests/                         scorer unit tests (hand-built cases with known answers)
 ```
 
@@ -332,9 +340,9 @@ Principles:
 1. **Restructure + annotator:** move to the layout above, rebuild the annotator, and write `data/annotations/guidelines.md`. ✅ Done.
 2. **Ground truth:** annotate both sessions, with a second annotator on part of one to measure agreement. Record and annotate more sessions as they come in (target: 10).
 3. **Scoring:** write `schema/` and `eval/` with unit tests, before any agent, so "good" is defined first. ✅ Done (v1).
-4. **Environment:** `agents/providers` (with a smoke test that measures tokens, cost and latency per image for each model), `agents/env` (tools, trace, budgets, image memory) and `eval/efficiency.py`.
-5. **Single-pass baseline:** the first scored run, with accuracy, cost and time.
-6. **Tool agent:** the primary system; then oracle segmentation, tool ablations, backbone comparison, budget sweeps and repeats; error and strategy analysis.
+4. **Environment:** `agents/providers` (with a smoke test that measures tokens, cost and latency per image for each model), `agents/env` (tools, trace, budgets, image memory) and `eval/efficiency.py`. ✅ Done.
+5. **Single-pass baseline:** the first scored run, with accuracy, cost and time. ✅ Done.
+6. **Tool agent:** the primary system; then oracle segmentation, tool ablations, backbone comparison, budget sweeps and repeats; error and strategy analysis. Tool agent, video baseline, backbone sweep and the matched video-vs-sheets experiment (window length, frame rate, vision tools on/off, model sweep) ✅ done; oracle segmentation and error analysis still to do.
 7. **Streaming:** build the wrapper and compare offline vs. streaming.
 8. **Reps (deferred):** `motion_signal` / hybrid rep counting.
 9. **Write-up:** accuracy vs. cost/time curves, ablations and the final report.
@@ -370,9 +378,13 @@ Principles:
 - ✅ Model providers: **Sail** (~$1,000 credits) and **Fireworks** (~$600). OpenAI-compatible APIs; candidate vision models include Kimi K3.1 Pro, DeepSeek V4.1 Flash and GLM-5.3-Flash (both providers), MiniMax M3.1 Flash and Ember-1 (Fireworks). Model ids are confirmed against each API before use.
 - ✅ All annotated sessions (including the Ray-Ban ones) may be sent to these providers.
 
+- ✅ Matched setting for comparisons (Nov 2026): windowed agent, 60 s windows with 20% overlap, 2 fps, 320 px frames with the time printed on each, contact sheets of 30 frames. Video input is not kept as the default: it helps only Ember-1.
+- ✅ Provider failures don't count against an agent: 5xx / 429 errors are waited out, a call with no answer after 10 min is resent, and neither wait counts toward the wall clock; sessions cut short anyway are re-run and patched in (`eval.merge`).
+
 **Still open**
 
-- [ ] Which backbones go into the final comparison, and what budget values (cost / steps / time) the fixed-budget runs use. To be set after the provider smoke test measures cost per image.
+- [ ] Which backbone to build on: Kimi K3.1 Pro (most accurate) or GLM 5.3 Flash (about 1/6 the cost); and what budget values (cost / steps / time) the fixed-budget runs use.
+- [ ] Why the older no-tool video agents (one JSON answer per 60 s clip, 360p) still score above every matched GLM cell.
 - [ ] Image-memory policy details: how many recent images to keep, and what the agent's text notes about dropped images look like.
 - [ ] How should supersets (alternating two exercises) be labeled?
 - [ ] Final metric set and the wrong-answer penalty for abstention scoring (after the simple first version).
